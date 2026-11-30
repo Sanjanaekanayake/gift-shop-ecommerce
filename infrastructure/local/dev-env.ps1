@@ -20,6 +20,12 @@ $env:MAVEN_ARGS = "-Dmaven.repo.local=$(Join-Path $ToolsDir 'm2\repository')"
 
 # Public registries only for this project
 $env:COREPACK_NPM_REGISTRY = 'https://registry.npmjs.org'
+$env:npm_config_registry   = 'https://registry.npmjs.org/'
+# Use a separate user config so the office ~/.npmrc (company registry + token) is never read here
+$env:NPM_CONFIG_USERCONFIG = Join-Path $ToolsDir 'npmrc-public'
+if (-not (Test-Path $env:NPM_CONFIG_USERCONFIG)) {
+    Set-Content -Path $env:NPM_CONFIG_USERCONFIG -Value 'registry=https://registry.npmjs.org/' -Encoding ascii
+}
 $env:COREPACK_ENABLE_DOWNLOAD_PROMPT = '0'
 
 Write-Host "Aachi's dev env: Java $((& java -version 2>&1)[0]) | Node $(node -v) | pnpm $(pnpm -v)"

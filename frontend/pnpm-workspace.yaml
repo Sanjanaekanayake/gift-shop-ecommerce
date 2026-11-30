@@ -1,0 +1,12 @@
+packages:
+  - '.'
+
+# Public npm registry only (overrides any machine-wide registry setting)
+registry: https://registry.npmjs.org/
+
+allowBuilds:
+  '@openapitools/openapi-generator-cli': false   # postinstall only prints a donation message
+  '@parcel/watcher': false
+  esbuild: false
+  lmdb: false
+  msgpackr-extract: false

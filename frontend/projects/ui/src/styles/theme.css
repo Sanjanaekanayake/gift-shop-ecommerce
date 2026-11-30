@@ -1,0 +1,26 @@
+/*
+ * Shared brand theme for the shop and admin apps (Tailwind CSS 4).
+ * Colour tokens become utilities such as bg-cocoa, text-rose, border-line.
+ */
+@import "tailwindcss";
+
+@theme {
+  --color-cocoa: #38221f;       /* text, primary buttons, announcement bar */
+  --color-cocoa-2: #54352f;     /* hover */
+  --color-cream: #f7f0e7;       /* header, soft panels */
+  --color-paper: #fffdf9;       /* page background */
+  --color-blush: #dfaeb3;       /* promo panels, gift wrap */
+  --color-rose: #b96f70;        /* accent, sale tags, wishlist */
+  --color-gold: #b99a60;        /* underlines, ribbon details */
+  --color-muted: #806f68;       /* secondary text */
+  --color-line: #eadfd5;        /* borders */
+
+  --font-serif: "Cormorant Garamond", Georgia, serif;
+  --font-sans: "Inter", "Segoe UI", system-ui, sans-serif;
+}
+
+body {
+  background: var(--color-paper);
+  color: var(--color-cocoa);
+  font-family: var(--font-sans);
+}
