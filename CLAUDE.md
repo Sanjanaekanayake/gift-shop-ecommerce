@@ -35,6 +35,9 @@ Personal project, hosted on a personal GitHub account.
 - Schema changes only through new Flyway migrations in `backend/src/main/resources/db/migration`
   (`V<n>__description.sql`); never edit an applied migration. Hibernate runs with `ddl-auto: validate`.
 - REST API under `/api/v1`; admin endpoints under `/api/v1/admin` require role ADMIN.
+- Auth (`giftshop.identity`): session cookie stored in PostgreSQL, sign-in at `POST /api/v1/auth/login`,
+  `GET /api/v1/auth/me`, `POST /api/v1/auth/logout`; CSRF cookie from `GET /api/v1/auth/csrf`.
+  First admin comes from `INITIAL_ADMIN_*` environment variables (see README).
 - Times are stored in UTC.
 
 ## Commands

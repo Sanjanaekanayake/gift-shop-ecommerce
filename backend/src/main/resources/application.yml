@@ -34,6 +34,7 @@ server:
   port: 8080
   servlet:
     session:
+      timeout: 2h                      # signed-in admins are signed out after 2 hours idle
       cookie:
         http-only: true
         same-site: lax
@@ -53,3 +54,10 @@ logging:
   structured:
     format:
       console: ecs                       # JSON logs (production)
+
+giftshop:
+  initial-admin:                         # first admin, created only when no admin exists
+    email: ${INITIAL_ADMIN_EMAIL:}
+    password: ${INITIAL_ADMIN_PASSWORD:}  # at least 12 characters; remove once created
+    first-name: ${INITIAL_ADMIN_FIRST_NAME:Admin}
+    reset-password: ${INITIAL_ADMIN_RESET_PASSWORD:false}   # lock-out recovery only

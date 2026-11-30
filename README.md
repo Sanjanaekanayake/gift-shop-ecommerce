@@ -27,6 +27,23 @@ One-time database setup:
 .\infrastructure\local\init-db.ps1
 ```
 
+### First admin account
+
+The first admin is created when the backend starts and no admin exists yet. Set these in the
+terminal before the first `spring-boot:run` (they are not stored in the repository):
+
+```powershell
+$env:INITIAL_ADMIN_EMAIL = 'you@example.com'
+$env:INITIAL_ADMIN_PASSWORD = '<at least 12 characters>'
+$env:INITIAL_ADMIN_FIRST_NAME = 'YourName'     # optional, defaults to "Admin"
+```
+
+After the log shows `Created initial admin account`, close that terminal or clear the variables.
+They are ignored once an admin exists.
+
+Locked out? Set the same email with a new password plus `$env:INITIAL_ADMIN_RESET_PASSWORD = 'true'`,
+start the backend once, then remove all three variables.
+
 ## Running
 
 ```powershell

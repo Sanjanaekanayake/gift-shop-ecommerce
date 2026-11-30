@@ -1,0 +1,106 @@
+<main class="flex min-h-screen items-center justify-center bg-paper md:bg-cream md:p-6">
+  <div class="grid min-h-screen w-full max-w-[1060px] bg-paper md:min-h-[650px] md:grid-cols-[1.03fr_0.97fr] md:shadow-[0_24px_70px_#38221f20] overflow-hidden">
+
+    <!-- Brand panel (hidden on small screens) -->
+    <section class="brand-panel relative hidden flex-col justify-between overflow-hidden p-12 text-[#fff8f0] md:flex" aria-hidden="true">
+      <div class="relative z-10 flex items-center gap-3">
+        <div class="grid size-[46px] place-items-center border border-white/60 font-serif text-3xl text-[#f0d9ad]">A</div>
+        <div>
+          <div class="font-serif text-3xl leading-[0.9]">Aachi's</div>
+          <div class="mt-2 text-[9px] uppercase tracking-[2.4px] text-[#e5c9bd]">Chocolate · Gifts · Moments</div>
+        </div>
+      </div>
+
+      <div class="relative z-10 max-w-[390px]">
+        <div class="text-[10px] font-bold uppercase tracking-[2.7px] text-[#e5c9bd]">A little sweetness goes a long way</div>
+        <h1 class="my-4 font-serif text-[clamp(44px,5vw,66px)] font-semibold leading-[0.98]">
+          Thoughtfully<br />chosen. Lovingly<br />delivered.
+        </h1>
+        <p class="max-w-[330px] text-sm leading-[1.8] text-[#f0ded5]">
+          Welcome to your store workspace. Manage your collections, products and orders with care.
+        </p>
+      </div>
+
+      <div class="gift-art">
+        <i class="sweet sweet-dark"></i>
+        <i class="sweet sweet-caramel"></i>
+        <i class="sweet sweet-rose"></i>
+        <i class="gift-box"></i>
+        <i class="gift-ribbon"></i>
+      </div>
+
+      <div class="relative z-10 text-[10px] tracking-[1px] text-[#e6cbc0]">AACHI'S ADMINISTRATION PORTAL · COLOMBO, SRI LANKA</div>
+    </section>
+
+    <!-- Sign-in form -->
+    <section class="flex items-center justify-center px-7 py-9 md:px-[clamp(28px,6vw,75px)] md:py-14">
+      <div class="w-full max-w-[410px] md:max-w-[365px]">
+        <div class="mb-14 flex items-center gap-3 md:hidden">
+          <div class="grid size-[46px] place-items-center border border-gold font-serif text-3xl text-gold">A</div>
+          <div>
+            <div class="font-serif text-3xl leading-[0.9] text-cocoa">Aachi's</div>
+            <div class="mt-2 text-[9px] uppercase tracking-[2.4px] text-muted">Chocolate · Gifts · Moments</div>
+          </div>
+        </div>
+
+        <div class="mb-3 text-[10px] font-bold uppercase tracking-[2.7px] text-rose">Administrator access</div>
+        <h2 class="mb-3 font-serif text-[40px] font-semibold leading-[0.98] md:text-[44px]">Welcome back.</h2>
+        <p class="mb-8 text-[13px] leading-[1.7] text-muted">Sign in to manage your store, products and orders.</p>
+
+        <form [formGroup]="form" (ngSubmit)="signIn()" novalidate>
+          <div class="mb-5">
+            <label for="email" class="mb-2 block text-[11px] font-bold uppercase text-cocoa-2">Email address</label>
+            <input #emailInput id="email" type="email" formControlName="email" autocomplete="username"
+                   placeholder="you@aachis.lk" class="text-field"
+                   [attr.aria-invalid]="message()?.tone === 'error' && form.controls.email.invalid"
+                   aria-describedby="sign-in-message" />
+          </div>
+
+          <div class="mb-7">
+            <label for="password" class="mb-2 block text-[11px] font-bold uppercase text-cocoa-2">Password</label>
+            <div class="relative">
+              <input #passwordInput id="password" formControlName="password" autocomplete="current-password"
+                     [type]="passwordVisible() ? 'text' : 'password'" placeholder="Enter your password"
+                     class="text-field pr-[68px]"
+                     [attr.aria-invalid]="message()?.tone === 'error' && form.controls.password.invalid"
+                     aria-describedby="sign-in-message" />
+              <button type="button" (click)="togglePasswordVisibility()"
+                      class="absolute right-2 top-1/2 -translate-y-1/2 cursor-pointer p-2 text-[10px] font-bold text-muted hover:text-cocoa"
+                      aria-controls="password" [attr.aria-pressed]="passwordVisible()"
+                      [attr.aria-label]="passwordVisible() ? 'Hide password' : 'Show password'">
+                {{ passwordVisible() ? 'HIDE' : 'SHOW' }}
+              </button>
+            </div>
+          </div>
+
+          <button type="submit" [disabled]="submitting()"
+                  class="h-[51px] w-full cursor-pointer bg-cocoa text-xs font-semibold uppercase tracking-[1.4px] text-[#fff9f2] transition hover:-translate-y-px hover:bg-cocoa-2 hover:shadow-[0_8px_18px_#38221f22] disabled:cursor-wait disabled:opacity-70 motion-reduce:transition-none">
+            {{ submitting() ? 'Signing in…' : 'Sign in  →' }}
+          </button>
+
+          <div id="sign-in-message" aria-live="polite">
+            @if (message(); as notice) {
+              <div class="mt-4 border-l-[3px] p-3 text-[11px] leading-[1.6]"
+                   [class]="notice.tone === 'error'
+                     ? 'border-[#a94442] bg-[#fbefed] text-[#7d302d]'
+                     : 'border-gold bg-[#f8f2e9] text-cocoa'"
+                   [attr.role]="notice.tone === 'error' ? 'alert' : 'status'">
+                {{ notice.text }}
+              </div>
+            }
+          </div>
+        </form>
+
+        <div class="mt-7 flex gap-2 text-[10px] leading-[1.5] text-[#9a8980]">
+          <span class="grid size-[17px] place-items-center border border-[#c9b9ad]" aria-hidden="true">⌑</span>
+          <span>Secure administrator access. Your session is protected.</span>
+        </div>
+
+        <div class="mt-10 flex justify-between gap-2.5 border-t border-line pt-4 text-[10px] text-[#a39389]">
+          <span>© {{ currentYear }} Aachi's</span>
+          <span>Made with care in Sri Lanka</span>
+        </div>
+      </div>
+    </section>
+  </div>
+</main>
