@@ -2,8 +2,58 @@
 
 Online chocolates and gifts store (Colombo delivery, cash on delivery).
 
-- `backend/` - Spring Boot 4.2 API (Java 25, Maven)
-- `frontend/` - Angular 22 workspace (shop with SSR, admin, ui, api-client)
-- `infrastructure/` - local development scripts
+| Folder | Contents |
+|---|---|
+| `backend/` | Spring Boot 4.2 API (Java 25, Maven wrapper, Spring Modulith, PostgreSQL, Flyway) |
+| `frontend/` | Angular 22 workspace: `shop` (customer site, SSR), `admin` (PrimeNG), `ui` (shared theme/components), `api-client` (generated API client) |
+| `infrastructure/local/` | Scripts for the local PostgreSQL and Mailpit |
+| `docs/` | Project documentation ([versions](docs/VERSIONS.md)) |
 
-Setup instructions will be added as the foundation stage is completed.
+## Local setup (Windows, no Docker)
+
+The local setup uses portable tools under `C:\dev\tools` (JDK 25, PostgreSQL 16, Mailpit) and Node 24.
+See [docs/VERSIONS.md](docs/VERSIONS.md) for exact versions.
+
+Load the project environment in every new PowerShell terminal (sets Java, Node, pnpm, PostgreSQL
+tools and the public package registries for this terminal only):
+
+```powershell
+. .\infrastructure\local\dev-env.ps1
+```
+
+One-time database setup:
+
+```powershell
+.\infrastructure\local\init-db.ps1
+```
+
+## Running
+
+```powershell
+.\infrastructure\local\start-services.ps1    # PostgreSQL :5432, Mailpit :1025 / http://localhost:8025
+
+cd backend
+.\mvnw spring-boot:run "-Dspring-boot.run.profiles=dev"   # http://localhost:8080
+
+cd frontend
+pnpm install
+pnpm ng serve shop     # http://localhost:4200
+pnpm ng serve admin    # http://localhost:4300
+
+.\infrastructure\local\stop-services.ps1
+```
+
+Useful URLs while the backend runs:
+
+- Health: http://localhost:8080/actuator/health
+- API docs: http://localhost:8080/swagger-ui.html
+
+## Tests
+
+```powershell
+cd backend;  .\mvnw verify
+cd frontend; pnpm ng test shop --watch=false; pnpm ng test admin --watch=false
+```
+
+The database migration test uses Testcontainers and is skipped when Docker is not available;
+it runs in GitHub Actions on every push and pull request.
