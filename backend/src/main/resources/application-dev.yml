@@ -1,0 +1,8 @@
+# Local development: readable console logs instead of JSON.
+# Run with: .\mvnw.cmd spring-boot:run "-Dspring-boot.run.profiles=dev"
+logging:
+  structured:
+    format:
+      console: ""
+  pattern:
+    console: "%d{HH:mm:ss.SSS} %-5level [%X{requestId:-}] %logger{36} - %msg%n"

@@ -14,6 +14,10 @@ $ProjectPaths = @(
 )
 $env:PATH = ($ProjectPaths -join ';') + ';' + $env:PATH
 
+# Maven: wrapper downloads + local artifact cache kept apart from the office ~/.m2
+$env:MAVEN_USER_HOME = Join-Path $ToolsDir 'm2'
+$env:MAVEN_ARGS = "-Dmaven.repo.local=$(Join-Path $ToolsDir 'm2\repository')"
+
 # Public registries only for this project
 $env:COREPACK_NPM_REGISTRY = 'https://registry.npmjs.org'
 $env:COREPACK_ENABLE_DOWNLOAD_PROMPT = '0'

@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+  Project-only Maven settings (passed via .mvn/maven.config).
+  Replaces the user's ~/.m2/settings.xml for this project, so no company
+  repository mirrors are used. Everything comes from Maven Central.
+-->
+<settings xmlns="http://maven.apache.org/SETTINGS/1.2.0"
+          xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+          xsi:schemaLocation="http://maven.apache.org/SETTINGS/1.2.0 https://maven.apache.org/xsd/settings-1.2.0.xsd">
+
+  <!-- Local cache location is set by infrastructure/local/dev-env.ps1 (MAVEN_ARGS),
+       so it is kept apart from the office ~/.m2/repository. -->
+
+  <mirrors>
+    <mirror>
+      <id>maven-central-only</id>
+      <name>Maven Central</name>
+      <url>https://repo.maven.apache.org/maven2</url>
+      <mirrorOf>*</mirrorOf>
+    </mirror>
+  </mirrors>
+</settings>

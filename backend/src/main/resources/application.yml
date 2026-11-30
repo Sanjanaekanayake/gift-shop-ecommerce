@@ -1,0 +1,55 @@
+spring:
+  application:
+    name: aachis-api
+  datasource:
+    url: ${DB_URL:jdbc:postgresql://localhost:5432/aachis}
+    username: ${DB_USER:aachis}
+    password: ${DB_PASSWORD:aachis_dev_pw}
+  jpa:
+    open-in-view: false
+    hibernate:
+      ddl-auto: validate          # Flyway owns the schema; Hibernate only checks it
+    properties:
+      hibernate.jdbc.time_zone: UTC
+  flyway:
+    enabled: true
+    locations: classpath:db/migration
+  session:
+    jdbc:
+      initialize-schema: never    # table comes from V3
+  modulith:
+    events:
+      jdbc:
+        schema-initialization:
+          enabled: false          # table comes from V2
+      republish-outstanding-events-on-restart: true
+  threads:
+    virtual:
+      enabled: true
+  mail:
+    host: ${MAIL_HOST:localhost}
+    port: ${MAIL_PORT:1025}
+
+server:
+  port: 8080
+  servlet:
+    session:
+      cookie:
+        http-only: true
+        same-site: lax
+        secure: ${COOKIE_SECURE:false}   # true in production
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info
+  endpoint:
+    health:
+      probes:
+        enabled: true                    # /actuator/health/liveness and /readiness
+
+logging:
+  structured:
+    format:
+      console: ecs                       # JSON logs (production)
