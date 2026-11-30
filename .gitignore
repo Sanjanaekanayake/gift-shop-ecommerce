@@ -1,0 +1,29 @@
+# IDE / OS
+.idea/
+.vscode/*
+!.vscode/extensions.json
+!.vscode/settings.json
+*.iml
+.DS_Store
+Thumbs.db
+
+# Secrets
+.env
+*.env.local
+
+# Private planning docs (kept locally, never pushed)
+docs/private/
+
+# Backend
+backend/target/
+backend/.mvn/wrapper/maven-wrapper.jar
+
+# Frontend
+frontend/node_modules/
+frontend/dist/
+frontend/.angular/
+frontend/coverage/
+
+# Local tool runtime data
+infrastructure/local/data/
+infrastructure/local/logs/
