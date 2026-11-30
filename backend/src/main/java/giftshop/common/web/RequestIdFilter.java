@@ -1,4 +1,4 @@
-package lk.aachis.common.web;
+package giftshop.common.web;
 
 import jakarta.servlet.FilterChain;
 import jakarta.servlet.ServletException;

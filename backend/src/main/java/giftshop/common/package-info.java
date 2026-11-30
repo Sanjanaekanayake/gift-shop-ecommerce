@@ -3,6 +3,6 @@
  * OPEN so every other module may use its sub-packages.
  */
 @ApplicationModule(type = ApplicationModule.Type.OPEN)
-package lk.aachis.common;
+package giftshop.common;
 
 import org.springframework.modulith.ApplicationModule;

@@ -1,4 +1,4 @@
-package lk.aachis;
+package giftshop;
 
 import org.junit.jupiter.api.Test;
 import org.springframework.modulith.core.ApplicationModules;
@@ -8,7 +8,7 @@ class ModularityTests {
 
 	@Test
 	void verifiesModuleStructure() {
-		ApplicationModules.of(ApiApplication.class).verify();
+		ApplicationModules.of(GiftShopApplication.class).verify();
 	}
 
 }

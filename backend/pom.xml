@@ -8,10 +8,10 @@
 		<version>4.2.0</version>
 		<relativePath/> <!-- lookup parent from repository -->
 	</parent>
-	<groupId>lk.aachis</groupId>
-	<artifactId>api</artifactId>
+	<groupId>giftshop</groupId>
+	<artifactId>gift-shop-backend</artifactId>
 	<version>0.0.1-SNAPSHOT</version>
-	<name>api</name>
+	<name>gift-shop-backend</name>
 	<description>Gift shop e-commerce API</description>
 	<url/>
 	<licenses>
