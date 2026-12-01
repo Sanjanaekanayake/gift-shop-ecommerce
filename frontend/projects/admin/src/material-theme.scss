@@ -1,0 +1,42 @@
+// Angular Material theme for the admin app, using the brand colours from projects/ui theme.css.
+// Kept separate from styles.css because Material themes are written in Sass.
+@use '@angular/material' as mat;
+
+html {
+  color-scheme: light;
+
+  @include mat.theme((
+    color: (
+      primary: mat.$red-palette,
+      tertiary: mat.$orange-palette,
+      theme-type: light,
+    ),
+    typography: (
+      plain-family: 'Inter, "Segoe UI", system-ui, sans-serif',
+      brand-family: '"Cormorant Garamond", Georgia, serif',
+    ),
+    density: 0,
+  ));
+
+  // Brand colours on top of the generated palette.
+  @include mat.theme-overrides((
+    primary: #38221f,                 // cocoa
+    on-primary: #fff9f2,
+    primary-container: #f7f0e7,       // cream
+    on-primary-container: #38221f,
+    secondary: #b96f70,               // rose
+    on-secondary: #ffffff,
+    secondary-container: #f6e4e4,
+    on-secondary-container: #38221f,
+    tertiary: #b99a60,                // gold
+    surface: #fffdf9,                 // paper
+    on-surface: #38221f,
+    on-surface-variant: #806f68,      // muted
+    surface-container: #f7f0e7,
+    outline: #806f68,
+    outline-variant: #eadfd5,         // line
+    error: #a94442,
+    corner-small: 2px,
+    corner-medium: 4px,
+  ));
+}

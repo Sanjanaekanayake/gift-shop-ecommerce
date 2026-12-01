@@ -5,7 +5,7 @@ Online chocolates and gifts store (Colombo delivery, cash on delivery).
 | Folder | Contents |
 |---|---|
 | `backend/` | Spring Boot 4.2 API (Java 25, Maven wrapper, Spring Modulith, PostgreSQL, Flyway) |
-| `frontend/` | Angular 22 workspace: `shop` (customer site, SSR), `admin` (PrimeNG), `ui` (shared theme/components), `api-client` (generated API client) |
+| `frontend/` | Angular 22 workspace: `shop` (customer site, SSR), `admin` (Angular Material), `ui` (shared theme/components), `api-client` (generated API client) |
 | `infrastructure/local/` | Scripts for the local PostgreSQL and Mailpit |
 | `docs/` | Project documentation ([versions](docs/VERSIONS.md)) |
 

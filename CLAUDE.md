@@ -21,7 +21,8 @@ Personal project, hosted on a personal GitHub account.
   main class `GiftShopApplication`.
 - Frontend: Angular 22 workspace (pnpm 12, Node 24), standalone components, Vitest.
   - `shop`: customer site with SSR, Tailwind 4, selector prefix `shop`.
-  - `admin`: back office with PrimeNG (Aura preset in CSS layer `primeng`), prefix `admin`.
+  - `admin`: back office with Angular Material (brand theme in `projects/admin/src/material-theme.scss`),
+    prefix `admin`. PrimeNG is not used: from v22 it needs a commercial/community license key.
   - `ui`: shared brand theme (`src/styles/theme.css`) and components, import as `@giftshop/ui`.
   - `api-client`: OpenAPI-generated client (`pnpm api:generate`), import as `@giftshop/api-client`.
 - Local: portable PostgreSQL and Mailpit, no Docker. CI: GitHub Actions (`.github/workflows/ci.yml`).

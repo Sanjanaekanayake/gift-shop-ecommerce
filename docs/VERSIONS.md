@@ -29,8 +29,7 @@ Exact versions used by the project. Update this file whenever one changes.
 |---|---|
 | Angular (core, cli, build, ssr, cdk) | 22.3.0 |
 | TypeScript | 6.0.3 |
-| PrimeNG | 22.1.6 |
-| @primeuix/themes | 3.1.1 |
+| Angular Material (+ CDK) | 22.3.0 |
 | Tailwind CSS (+ @tailwindcss/postcss) | 4.3.5 |
 | Vitest | 5.1.2 |
 | Express (SSR server) | 5.3.0 |

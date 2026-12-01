@@ -11,8 +11,7 @@
         @if (user(); as signedIn) {
           <span class="hidden text-sm text-muted sm:inline">{{ signedIn.firstName }}</span>
         }
-        <button type="button" (click)="signOut()" [disabled]="signingOut()"
-                class="cursor-pointer border border-cocoa px-4 py-2 text-[11px] font-semibold uppercase tracking-[1.2px] text-cocoa transition hover:bg-cocoa hover:text-[#fff9f2] disabled:cursor-wait disabled:opacity-60">
+        <button matButton="outlined" type="button" (click)="signOut()" [disabled]="signingOut()">
           {{ signingOut() ? 'Signing out…' : 'Sign out' }}
         </button>
       </div>

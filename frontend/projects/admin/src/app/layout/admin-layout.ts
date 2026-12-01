@@ -1,11 +1,12 @@
 import { Component, inject, signal } from '@angular/core';
+import { MatButton } from '@angular/material/button';
 import { Router, RouterLink, RouterOutlet } from '@angular/router';
 import { AuthService } from '../auth/auth.service';
 
 /** Frame for every signed-in admin page: top bar with the store name, user and sign-out. */
 @Component({
   selector: 'admin-layout',
-  imports: [RouterOutlet, RouterLink],
+  imports: [RouterOutlet, RouterLink, MatButton],
   templateUrl: './admin-layout.html',
 })
 export class AdminLayout {
