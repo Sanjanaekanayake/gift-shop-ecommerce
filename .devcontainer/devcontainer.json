@@ -1,0 +1,51 @@
+{
+  "name": "Gift shop e-commerce",
+  "dockerComposeFile": "docker-compose.yml",
+  "service": "workspace",
+  "workspaceFolder": "/workspaces/${localWorkspaceFolderBasename}",
+
+  "features": {
+    "ghcr.io/devcontainers/features/java:1": {
+      "version": "25",
+      "jdkDistro": "tem",
+      "installMaven": "false"
+    },
+    "ghcr.io/devcontainers/features/node:1": {
+      "version": "24"
+    },
+    // Docker inside the codespace, so the Testcontainers database tests run here too.
+    "ghcr.io/devcontainers/features/docker-in-docker:2": {}
+  },
+
+  "containerEnv": {
+    "COREPACK_ENABLE_DOWNLOAD_PROMPT": "0"
+  },
+
+  // Installs pnpm (version pinned in frontend/package.json) and downloads all dependencies once.
+  "postCreateCommand": "bash .devcontainer/post-create.sh",
+
+  "forwardPorts": [8080, 4200, 4300, 8025, 5432],
+  "portsAttributes": {
+    "8080": { "label": "Backend API" },
+    "4200": { "label": "Shop" },
+    "4300": { "label": "Admin", "onAutoForward": "openBrowser" },
+    "8025": { "label": "Mailpit (emails)" },
+    "5432": { "label": "PostgreSQL", "onAutoForward": "silent" }
+  },
+
+  "hostRequirements": {
+    "cpus": 2,
+    "memory": "8gb"
+  },
+
+  "customizations": {
+    "vscode": {
+      "extensions": [
+        "vscjava.vscode-java-pack",
+        "vmware.vscode-spring-boot",
+        "angular.ng-template",
+        "bradlc.vscode-tailwindcss"
+      ]
+    }
+  }
+}

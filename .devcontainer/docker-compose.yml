@@ -1,0 +1,34 @@
+# Development environment for GitHub Codespaces (or VS Code Dev Containers).
+# All three containers share one network, so the backend reaches PostgreSQL on
+# localhost:5432 and Mailpit on localhost:1025 exactly as in local development.
+name: gift-shop-dev
+
+services:
+  workspace:
+    image: mcr.microsoft.com/devcontainers/base:ubuntu-24.04
+    volumes:
+      - ../..:/workspaces:cached
+    command: sleep infinity
+    network_mode: service:database
+    depends_on:
+      - database
+      - mail
+
+  database:
+    image: postgres:16-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: aachis
+      POSTGRES_USER: aachis
+      POSTGRES_PASSWORD: aachis_dev_pw   # local development only
+      TZ: UTC
+    volumes:
+      - database-data:/var/lib/postgresql/data
+
+  mail:
+    image: axllent/mailpit:v1.34.0
+    restart: unless-stopped
+    network_mode: service:database
+
+volumes:
+  database-data:

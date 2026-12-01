@@ -9,15 +9,37 @@ Online chocolates and gifts store (Colombo delivery, cash on delivery).
 | `infrastructure/local/` | Scripts for the local PostgreSQL and Mailpit |
 | `docs/` | Project documentation ([versions](docs/VERSIONS.md)) |
 
+## Development in GitHub Codespaces (recommended)
+
+GitHub → **Code** → **Codespaces** → **Create codespace on main**. The first start takes a few
+minutes; it installs Java 25, Node 24 and pnpm, starts PostgreSQL 16 and Mailpit, and downloads all
+dependencies (see [.devcontainer/](.devcontainer/)). Then, in the codespace terminal (bash):
+
+```bash
+# first run only: create the admin account
+export INITIAL_ADMIN_EMAIL='you@example.com' INITIAL_ADMIN_PASSWORD='<at least 12 characters>'
+cd backend && ./mvnw spring-boot:run -Dspring-boot.run.profiles=dev
+
+# in a second terminal
+cd frontend && pnpm ng serve admin      # or: pnpm ng serve shop
+```
+
+Open the forwarded ports from the **Ports** tab (Admin 4300, Shop 4200, Mailpit 8025). They are
+private to your GitHub account. The full test suite, including the Testcontainers database tests,
+runs here: `cd backend && ./mvnw verify`.
+
+Stop the codespace when you finish (it also stops itself after 30 minutes idle).
+
 ## Local setup (Windows, no Docker)
 
 The local setup uses portable tools under `C:\dev\tools` (JDK 25, PostgreSQL 16, Mailpit) and Node 24.
 See [docs/VERSIONS.md](docs/VERSIONS.md) for exact versions.
 
-Load the project environment in every new PowerShell terminal (sets Java, Node, pnpm, PostgreSQL
-tools and the public package registries for this terminal only):
+Load the project environment in every new **PowerShell** terminal (not Command Prompt). It sets Java,
+Node, pnpm, PostgreSQL tools and the public package registries for this terminal only:
 
 ```powershell
+Set-ExecutionPolicy -Scope Process Bypass -Force   # only if scripts are blocked (AllSigned policy); this window only
 . .\infrastructure\local\dev-env.ps1
 ```
 
