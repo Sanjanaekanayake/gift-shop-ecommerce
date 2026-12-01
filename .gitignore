@@ -27,3 +27,6 @@ frontend/coverage/
 # Local tool runtime data
 infrastructure/local/data/
 infrastructure/local/logs/
+
+# Editor build output (VS Code Java extension)
+/build/

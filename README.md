@@ -21,7 +21,7 @@ export INITIAL_ADMIN_EMAIL='you@example.com' INITIAL_ADMIN_PASSWORD='<at least 1
 cd backend && ./mvnw spring-boot:run -Dspring-boot.run.profiles=dev
 
 # in a second terminal
-cd frontend && pnpm ng serve admin      # or: pnpm ng serve shop
+cd frontend && pnpm ng serve admin --host 0.0.0.0      # or: shop
 ```
 
 Open the forwarded ports from the **Ports** tab (Admin 4300, Shop 4200, Mailpit 8025). They are

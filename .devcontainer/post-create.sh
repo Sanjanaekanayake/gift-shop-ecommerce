@@ -13,5 +13,5 @@ cat <<'TEXT'
 
 Ready. Typical commands:
   cd backend  && ./mvnw spring-boot:run -Dspring-boot.run.profiles=dev
-  cd frontend && pnpm ng serve admin     (or: pnpm ng serve shop)
+  cd frontend && pnpm ng serve admin --host 0.0.0.0     (or: shop)
 TEXT

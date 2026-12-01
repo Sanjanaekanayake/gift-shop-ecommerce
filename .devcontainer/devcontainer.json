@@ -18,19 +18,21 @@
   },
 
   "containerEnv": {
-    "COREPACK_ENABLE_DOWNLOAD_PROMPT": "0"
+    "COREPACK_ENABLE_DOWNLOAD_PROMPT": "0",
+    // The backend reads these (see application.yml); database and mail are compose services.
+    "DB_URL": "jdbc:postgresql://database:5432/aachis",
+    "MAIL_HOST": "mail"
   },
 
   // Installs pnpm (version pinned in frontend/package.json) and downloads all dependencies once.
   "postCreateCommand": "bash .devcontainer/post-create.sh",
 
-  "forwardPorts": [8080, 4200, 4300, 8025, 5432],
+  "forwardPorts": [8080, 4200, 4300, "mail:8025"],
   "portsAttributes": {
     "8080": { "label": "Backend API" },
     "4200": { "label": "Shop" },
-    "4300": { "label": "Admin", "onAutoForward": "openBrowser" },
-    "8025": { "label": "Mailpit (emails)" },
-    "5432": { "label": "PostgreSQL", "onAutoForward": "silent" }
+    "4300": { "label": "Admin" },
+    "mail:8025": { "label": "Mailpit (emails)" }
   },
 
   "hostRequirements": {
