@@ -82,6 +82,10 @@ pnpm ng serve admin    # http://localhost:4300
 .\infrastructure\local\stop-services.ps1
 ```
 
+Uploaded images are saved in `backend/data/uploads` (gitignored; change with `MEDIA_FOLDER`).
+When the shop's server-side rendering runs somewhere other than next to the backend, set
+`API_ORIGIN` (for example `http://backend:8080`).
+
 Useful URLs while the backend runs:
 
 - Health: http://localhost:8080/actuator/health
@@ -94,5 +98,5 @@ cd backend;  .\mvnw verify
 cd frontend; pnpm ng test shop --watch=false; pnpm ng test admin --watch=false
 ```
 
-The database migration test uses Testcontainers and is skipped when Docker is not available;
-it runs in GitHub Actions on every push and pull request.
+The end-to-end backend tests (sign-in, catalogue administration) use Testcontainers and are skipped
+when Docker is not available; they run in GitHub Actions and in Codespaces.

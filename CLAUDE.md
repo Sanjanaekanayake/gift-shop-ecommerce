@@ -24,7 +24,10 @@ Personal project, hosted on a personal GitHub account.
   - `admin`: back office with Angular Material (brand theme in `projects/admin/src/material-theme.scss`),
     prefix `admin`. PrimeNG is not used: from v22 it needs a commercial/community license key.
   - `ui`: shared brand theme (`src/styles/theme.css`) and components, import as `@giftshop/ui`.
-  - `api-client`: OpenAPI-generated client (`pnpm api:generate`), import as `@giftshop/api-client`.
+  - `api-client`: typed API calls and models, import as `@giftshop/api-client`. Hand-written for now
+    (`pnpm api:generate` can replace it later).
+  - The shop renders every page on the server per request (`RenderMode.Server`); during rendering it
+    calls the backend at `API_ORIGIN` (default `http://localhost:8080`).
 - Local: portable PostgreSQL and Mailpit, no Docker. CI: GitHub Actions (`.github/workflows/ci.yml`).
 
 ## Backend conventions
@@ -39,6 +42,15 @@ Personal project, hosted on a personal GitHub account.
 - Auth (`giftshop.identity`): session cookie stored in PostgreSQL, sign-in at `POST /api/v1/auth/login`,
   `GET /api/v1/auth/me`, `POST /api/v1/auth/logout`; CSRF cookie from `GET /api/v1/auth/csrf`.
   First admin comes from `INITIAL_ADMIN_*` environment variables (see README).
+- Catalogue (`giftshop.catalog`): categories and occasions. Admin CRUD + `PUT .../display-order` under
+  `/api/v1/admin/categories|occasions`; public `GET /api/v1/categories[/{slug}]`, `/api/v1/occasions`.
+  Icons are the `CatalogIcon` enum (frontend mirror: `projects/ui/src/catalog-icons.ts`).
+- Images (`giftshop.media`): `ImageUploads.store(file, folder)` accepts JPEG/PNG up to 5 MB, re-encodes
+  (strips metadata, applies EXIF rotation, max 1600 px) and saves under a random key through
+  `ImageStorage` (local folder `backend/data/uploads` now, Cloudflare R2 later). Served at `/api/v1/media/**`.
+- Product variants are out of scope for the MVP: one price and one stock count per product.
+- Errors: throw `NotFoundException` / `ConflictException` / `InvalidRequestException` (`giftshop.common.web`);
+  `ApiExceptionHandler` turns them into problem responses whose `detail` is shown to the user as-is.
 - Times are stored in UTC.
 
 ## Commands

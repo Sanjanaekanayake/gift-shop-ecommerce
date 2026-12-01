@@ -40,3 +40,13 @@ html {
     corner-medium: 4px,
   ));
 }
+
+// Buttons for actions that cannot be undone (delete).
+.danger-button {
+  @include mat.button-overrides((
+    filled-container-color: #a94442,
+    filled-label-text-color: #ffffff,
+    outlined-label-text-color: #a94442,
+    outlined-outline-color: #a94442,
+  ));
+}

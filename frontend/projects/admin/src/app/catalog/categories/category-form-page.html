@@ -1,0 +1,141 @@
+<a routerLink="/categories" class="text-sm text-muted no-underline hover:text-cocoa">← All categories</a>
+
+<h1 class="mt-3 font-serif text-4xl font-semibold text-cocoa">
+  {{ isNew ? 'New category' : (category()?.name ?? 'Edit category') }}
+</h1>
+
+<div class="mt-4 h-1">
+  @if (loading() || saving()) {
+    <mat-progress-bar mode="indeterminate" aria-label="Working" />
+  }
+</div>
+
+@if (loadFailed(); as message) {
+  <div class="mt-4 rounded border border-line bg-white p-5 text-sm" role="alert">
+    {{ message }} <a routerLink="/categories">Back to categories</a>
+  </div>
+} @else if (!loading()) {
+  <div class="mt-4 grid gap-6 lg:grid-cols-[minmax(0,1fr)_300px]">
+    <form [formGroup]="form" (ngSubmit)="save()" class="rounded border border-line bg-white p-5 sm:p-6" novalidate>
+      @if (formProblem(); as problem) {
+        <div class="mb-5 rounded border border-[#e8c5c5] bg-[#fbf0f0] px-4 py-3 text-sm text-[#8a3a3a]" role="alert">
+          {{ problem }}
+        </div>
+      }
+
+      <div class="grid gap-x-4 gap-y-5 sm:grid-cols-2">
+        <mat-form-field class="sm:col-span-2">
+          <mat-label>Name</mat-label>
+          <input matInput formControlName="name" maxlength="80" autocomplete="off" required />
+          <mat-hint>Shown on the home page and in the menu, e.g. "Gift boxes".</mat-hint>
+          @if (form.controls.name.hasError('required')) {
+            <mat-error>Enter a name.</mat-error>
+          } @else if (form.controls.name.hasError('server')) {
+            <mat-error>{{ form.controls.name.getError('server') }}</mat-error>
+          }
+        </mat-form-field>
+
+        <mat-form-field class="sm:col-span-2">
+          <mat-label>Web address</mat-label>
+          <span matTextPrefix class="text-muted">/category/</span>
+          <input matInput formControlName="slug" maxlength="100" autocomplete="off" (input)="slugTyped()" />
+          @if (isNew) {
+            <mat-hint>Made from the name. Lower-case letters, numbers and hyphens.</mat-hint>
+          } @else {
+            <mat-hint>Changing it breaks links that people have saved or shared.</mat-hint>
+          }
+          @if (form.controls.slug.hasError('pattern')) {
+            <mat-error>Use lower-case letters, numbers and single hyphens, e.g. gift-boxes.</mat-error>
+          } @else if (form.controls.slug.hasError('server')) {
+            <mat-error>{{ form.controls.slug.getError('server') }}</mat-error>
+          }
+        </mat-form-field>
+
+        <mat-form-field>
+          <mat-label>Tagline</mat-label>
+          <input matInput formControlName="tagline" maxlength="120" autocomplete="off" />
+          <mat-hint>Short line under the name, e.g. "Ready to delight".</mat-hint>
+          @if (form.controls.tagline.hasError('server')) {
+            <mat-error>{{ form.controls.tagline.getError('server') }}</mat-error>
+          }
+        </mat-form-field>
+
+        <mat-form-field>
+          <mat-label>Icon</mat-label>
+          <mat-select formControlName="icon">
+            @for (icon of icons; track icon.key) {
+              <mat-option [value]="icon.key">{{ icon.symbol }}&nbsp; {{ icon.label }}</mat-option>
+            }
+          </mat-select>
+          <mat-hint>Shown when there is no picture.</mat-hint>
+        </mat-form-field>
+
+        <mat-form-field class="sm:col-span-2">
+          <mat-label>Description</mat-label>
+          <textarea matInput formControlName="description" rows="4" maxlength="2000"></textarea>
+          <mat-hint>Optional. Shown at the top of the category page.</mat-hint>
+          @if (form.controls.description.hasError('server')) {
+            <mat-error>{{ form.controls.description.getError('server') }}</mat-error>
+          }
+        </mat-form-field>
+      </div>
+
+      <fieldset class="mt-4 grid gap-3 border-t border-line pt-5">
+        <legend class="sr-only">Visibility</legend>
+        <mat-slide-toggle formControlName="active">Visible in the shop</mat-slide-toggle>
+        <mat-slide-toggle formControlName="showOnHomepage">Show on the home page</mat-slide-toggle>
+        <mat-slide-toggle formControlName="showInMenu">Show in the menu</mat-slide-toggle>
+      </fieldset>
+
+      <div class="mt-6 flex flex-wrap items-center gap-3 border-t border-line pt-5">
+        <button matButton="filled" type="submit" [disabled]="saving()">
+          {{ saving() ? 'Saving…' : isNew ? 'Create category' : 'Save changes' }}
+        </button>
+        <a matButton routerLink="/categories">Cancel</a>
+        @if (!isNew) {
+          <button matButton="outlined" type="button" class="danger-button ml-auto" (click)="delete()" [disabled]="saving()">
+            Delete
+          </button>
+        }
+      </div>
+    </form>
+
+    <section class="h-fit rounded border border-line bg-white p-5" aria-labelledby="picture-heading">
+      <h2 id="picture-heading" class="font-serif text-2xl font-semibold text-cocoa">Picture</h2>
+
+      @if (isNew) {
+        <p class="mt-2 text-sm text-muted">Create the category first, then add its picture here.</p>
+      } @else if (category(); as current) {
+        <div class="mt-3 grid aspect-square place-items-center overflow-hidden rounded border border-line bg-cream text-6xl">
+          @if (current.imageUrl) {
+            <img [src]="current.imageUrl" [alt]="'Picture for ' + current.name" class="size-full object-cover" />
+          } @else {
+            <span aria-hidden="true">{{ iconSymbol(form.controls.icon.value) }}</span>
+          }
+        </div>
+        <p class="mt-2 text-xs text-muted">JPEG or PNG, up to 5 MB. Square pictures look best.</p>
+
+        @if (imageProblem(); as problem) {
+          <p class="mt-2 text-sm text-[#8a3a3a]" role="alert">{{ problem }}</p>
+        }
+
+        <input
+          #imageInput
+          type="file"
+          accept="image/jpeg,image/png"
+          class="sr-only"
+          (change)="imageChosen(imageInput)"
+          aria-label="Choose a picture"
+        />
+        <div class="mt-3 flex flex-wrap gap-2">
+          <button matButton="outlined" type="button" (click)="imageInput.click()" [disabled]="imageBusy()">
+            {{ imageBusy() ? 'Uploading…' : current.imageUrl ? 'Replace picture' : 'Upload picture' }}
+          </button>
+          @if (current.imageUrl) {
+            <button matButton type="button" (click)="removeImage()" [disabled]="imageBusy()">Remove</button>
+          }
+        </div>
+      }
+    </section>
+  </div>
+}

@@ -17,6 +17,7 @@ docs/private/
 # Backend
 backend/target/
 backend/.mvn/wrapper/maven-wrapper.jar
+backend/data/
 
 # Frontend
 frontend/node_modules/

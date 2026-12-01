@@ -1,12 +1,12 @@
 import { Component, inject, signal } from '@angular/core';
 import { MatButton } from '@angular/material/button';
-import { Router, RouterLink, RouterOutlet } from '@angular/router';
+import { Router, RouterLink, RouterLinkActive, RouterOutlet } from '@angular/router';
 import { AuthService } from '../auth/auth.service';
 
-/** Frame for every signed-in admin page: top bar with the store name, user and sign-out. */
+/** Frame for every signed-in admin page: store name, section links, user and sign-out. */
 @Component({
   selector: 'admin-layout',
-  imports: [RouterOutlet, RouterLink, MatButton],
+  imports: [RouterOutlet, RouterLink, RouterLinkActive, MatButton],
   templateUrl: './admin-layout.html',
 })
 export class AdminLayout {
@@ -15,6 +15,11 @@ export class AdminLayout {
 
   protected readonly user = this.auth.signedInUser;
   protected readonly signingOut = signal(false);
+  protected readonly sections = [
+    { path: '/', label: 'Dashboard' },
+    { path: '/categories', label: 'Categories' },
+    { path: '/occasions', label: 'Occasions' },
+  ];
 
   protected async signOut(): Promise<void> {
     this.signingOut.set(true);

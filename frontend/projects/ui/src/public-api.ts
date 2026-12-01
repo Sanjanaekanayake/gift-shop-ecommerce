@@ -1,5 +1,5 @@
 /*
- * Shared UI library: brand components (ProductCard, CategoryTile, PriceTag, ...)
- * are exported from here as they are built. The theme lives in styles/theme.css.
+ * Shared UI library: brand helpers and components used by both apps.
+ * The theme lives in styles/theme.css.
  */
-export {};
+export * from './catalog-icons';

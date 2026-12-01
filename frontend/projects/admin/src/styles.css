@@ -1,1 +1,6 @@
 @import "../../ui/src/styles/theme.css";
+
+/* Breathing room between a switch and its label. */
+.mat-mdc-slide-toggle .mdc-label {
+  padding-left: 12px;
+}

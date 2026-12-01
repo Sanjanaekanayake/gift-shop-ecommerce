@@ -1,0 +1,89 @@
+<section class="hero relative my-7 grid overflow-hidden rounded-[5px] md:grid-cols-[1.02fr_0.98fr]">
+  <div class="relative z-10 self-center px-6 pb-4 pt-10 md:py-16 md:pl-[7%] md:pr-0">
+    <div class="text-[10px] font-bold uppercase tracking-[0.22em] text-[#95665b]">Thoughtful gifts · Beautiful chocolates</div>
+    <h1 class="my-4 max-w-[520px] font-serif text-[46px] font-medium leading-[1.03] tracking-[-0.03em] text-cocoa md:text-[64px]">
+      Make someone <em class="font-normal text-[#a65e5e]">smile.</em>
+    </h1>
+    <p class="mb-7 max-w-[390px] text-sm leading-7 text-[#6e5750]">
+      From little chocolate treats to beautifully wrapped surprises, find something lovely for every person and every
+      occasion.
+    </p>
+    <a
+      routerLink="/"
+      fragment="categories"
+      class="inline-flex items-center gap-4 rounded-[3px] bg-cocoa px-6 py-3.5 text-[11px] uppercase tracking-[0.1em] text-[#fff8ef] no-underline transition hover:bg-[#70463e]"
+    >
+      Explore the collection <span aria-hidden="true">→</span>
+    </a>
+  </div>
+  <div class="hero-art" role="img" aria-label="Illustration of a chocolate gift box">
+    <div class="gift-scene">
+      <div class="gift-box"></div>
+      <div class="ribbon"><span></span></div>
+      <div class="choc one"></div>
+      <div class="choc two"></div>
+      <div class="choc three"></div>
+    </div>
+    <div class="hero-note">wrapped with love</div>
+  </div>
+</section>
+
+<section id="categories" class="mb-16 scroll-mt-32" aria-labelledby="categories-heading">
+  <div class="mb-5">
+    <div class="text-[10px] font-bold uppercase tracking-[0.22em] text-[#95665b]">A little something for everyone</div>
+    <h2 id="categories-heading" class="mt-2 font-serif text-[31px] font-medium text-cocoa">Shop by category</h2>
+  </div>
+
+  @if (categoriesUnavailable()) {
+    <p class="rounded border border-line bg-white p-5 text-sm text-muted">
+      Our gift collection is taking a little break. Please try again in a moment.
+    </p>
+  } @else {
+    <ul class="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-6 lg:gap-4">
+      @for (category of homepageCategories(); track category.slug) {
+        <li>
+          <a
+            [routerLink]="['/category', category.slug]"
+            class="block h-full rounded-[5px] border border-line bg-white px-2.5 pb-4 pt-5 text-center text-cocoa no-underline transition hover:-translate-y-0.5 hover:border-[#d6b8a9] hover:bg-cream"
+          >
+            <span class="mx-auto mb-3 grid size-[78px] place-items-center overflow-hidden rounded-full bg-cream text-[34px]">
+              @if (category.imageUrl) {
+                <img [src]="category.imageUrl" alt="" width="78" height="78" loading="lazy" class="size-full object-cover" />
+              } @else {
+                <span aria-hidden="true">{{ iconSymbol(category.icon) }}</span>
+              }
+            </span>
+            <strong class="block font-serif text-[17px] font-semibold">{{ category.name }}</strong>
+            @if (category.tagline) {
+              <small class="mt-1 block text-[11px] text-muted">{{ category.tagline }}</small>
+            }
+          </a>
+        </li>
+      }
+    </ul>
+  }
+</section>
+
+@if (occasions().length > 0) {
+  <section
+    class="mb-16 grid items-center gap-6 rounded-[5px] bg-[#f7eee8] px-5 py-8 md:grid-cols-2 md:px-9 md:py-11"
+    aria-labelledby="occasions-heading"
+  >
+    <div>
+      <div class="text-[10px] font-bold uppercase tracking-[0.22em] text-[#95665b]">Make every moment count</div>
+      <h2 id="occasions-heading" class="my-2.5 font-serif text-[30px] font-medium leading-[1.1] text-cocoa md:text-[36px]">
+        Find the perfect gift<br />for every occasion.
+      </h2>
+      <p class="max-w-[420px] text-[13px] leading-[1.7] text-[#735e56]">
+        Birthdays, anniversaries, celebrations and just-because moments. Gift ideas for each occasion are on their way.
+      </p>
+    </div>
+    <ul class="grid grid-cols-2 gap-2.5">
+      @for (occasion of occasions(); track occasion.slug) {
+        <li class="flex items-center justify-between rounded bg-paper p-4 font-serif text-[15px] text-cocoa">
+          {{ occasion.name }} <span class="font-sans text-[22px]" aria-hidden="true">{{ iconSymbol(occasion.icon) }}</span>
+        </li>
+      }
+    </ul>
+  </section>
+}

@@ -1,5 +1,6 @@
 package giftshop.identity;
 
+import giftshop.TestBrowser;
 import giftshop.TestcontainersConfiguration;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -12,11 +13,6 @@ import org.springframework.security.crypto.password.PasswordEncoder;
 import org.testcontainers.junit.jupiter.Testcontainers;
 
 import java.io.IOException;
-import java.net.CookieManager;
-import java.net.HttpCookie;
-import java.net.URI;
-import java.net.http.HttpClient;
-import java.net.http.HttpRequest;
 import java.net.http.HttpResponse;
 
 import static org.assertj.core.api.Assertions.assertThat;
@@ -67,8 +63,7 @@ class AdminSignInFlowTests {
 
     @Test
     void adminSignsInUsesAdminApiAndSignsOut() throws Exception {
-        Browser browser = new Browser();
-        browser.fetchCsrfCookie();
+        TestBrowser browser = browserWithCsrfCookie();
 
         HttpResponse<String> login = browser.post("/api/v1/auth/login", credentials("OWNER@example.com", ADMIN_PASSWORD));
         assertThat(login.statusCode()).isEqualTo(200);
@@ -78,8 +73,7 @@ class AdminSignInFlowTests {
         assertThat(me.statusCode()).isEqualTo(200);
         assertThat(me.body()).contains("owner@example.com");
 
-        // Passes the security check; 404 only because no admin endpoint exists yet.
-        assertThat(browser.get("/api/v1/admin/not-built-yet").statusCode()).isEqualTo(404);
+        assertThat(browser.get("/api/v1/admin/categories").statusCode()).isEqualTo(200);
 
         assertThat(browser.post("/api/v1/auth/logout", "").statusCode()).isEqualTo(204);
         assertThat(browser.get("/api/v1/auth/me").statusCode()).isEqualTo(401);
@@ -87,8 +81,7 @@ class AdminSignInFlowTests {
 
     @Test
     void wrongPasswordIsRejectedWithAGenericMessage() throws Exception {
-        Browser browser = new Browser();
-        browser.fetchCsrfCookie();
+        TestBrowser browser = browserWithCsrfCookie();
 
         HttpResponse<String> login = browser.post("/api/v1/auth/login", credentials("owner@example.com", "wrong-password"));
 
@@ -99,8 +92,7 @@ class AdminSignInFlowTests {
 
     @Test
     void unknownEmailGetsTheSameAnswerAsAWrongPassword() throws Exception {
-        Browser browser = new Browser();
-        browser.fetchCsrfCookie();
+        TestBrowser browser = browserWithCsrfCookie();
 
         HttpResponse<String> login = browser.post("/api/v1/auth/login", credentials("nobody@example.com", ADMIN_PASSWORD));
 
@@ -110,8 +102,7 @@ class AdminSignInFlowTests {
 
     @Test
     void disabledAccountCannotSignIn() throws Exception {
-        Browser browser = new Browser();
-        browser.fetchCsrfCookie();
+        TestBrowser browser = browserWithCsrfCookie();
 
         HttpResponse<String> login = browser.post("/api/v1/auth/login", credentials("former.admin@example.com", OTHER_PASSWORD));
 
@@ -121,7 +112,7 @@ class AdminSignInFlowTests {
 
     @Test
     void signInWithoutCsrfTokenIsRefused() throws Exception {
-        Browser browser = new Browser();
+        TestBrowser browser = new TestBrowser(port);
 
         assertThat(browser.post("/api/v1/auth/login", credentials("owner@example.com", ADMIN_PASSWORD)).statusCode())
                 .isEqualTo(403);
@@ -129,23 +120,19 @@ class AdminSignInFlowTests {
 
     @Test
     void adminApiNeedsASignedInUser() throws Exception {
-        assertThat(new Browser().get("/api/v1/admin/not-built-yet").statusCode()).isEqualTo(401);
+        assertThat(new TestBrowser(port).get("/api/v1/admin/categories").statusCode()).isEqualTo(401);
     }
 
     @Test
     void customerCannotUseTheAdminApi() throws Exception {
-        Browser browser = new Browser();
-        browser.fetchCsrfCookie();
-        assertThat(browser.post("/api/v1/auth/login", credentials("customer@example.com", OTHER_PASSWORD)).statusCode())
-                .isEqualTo(200);
+        TestBrowser customer = new TestBrowser(port).signIn("customer@example.com", OTHER_PASSWORD);
 
-        assertThat(browser.get("/api/v1/admin/not-built-yet").statusCode()).isEqualTo(403);
+        assertThat(customer.get("/api/v1/admin/categories").statusCode()).isEqualTo(403);
     }
 
     @Test
     void repeatedFailuresAreRateLimited() throws Exception {
-        Browser browser = new Browser();
-        browser.fetchCsrfCookie();
+        TestBrowser browser = browserWithCsrfCookie();
         String guess = credentials("rate.limited@example.com", "guess-password");
 
         for (int attempt = 0; attempt < 5; attempt++) {
@@ -157,38 +144,13 @@ class AdminSignInFlowTests {
         assertThat(blocked.headers().firstValue("Retry-After")).isPresent();
     }
 
-    private static String credentials(String email, String password) {
-        return "{\"email\":\"" + email + "\",\"password\":\"" + password + "\"}";
+    private TestBrowser browserWithCsrfCookie() throws IOException, InterruptedException {
+        TestBrowser browser = new TestBrowser(port);
+        assertThat(browser.get("/api/v1/auth/csrf").statusCode()).isEqualTo(204);
+        return browser;
     }
 
-    /** A cookie-keeping HTTP client that behaves like the Angular app (echoes XSRF-TOKEN). */
-    private final class Browser {
-
-        private final CookieManager cookies = new CookieManager();
-        private final HttpClient client = HttpClient.newBuilder().cookieHandler(cookies).build();
-
-        void fetchCsrfCookie() throws IOException, InterruptedException {
-            assertThat(get("/api/v1/auth/csrf").statusCode()).isEqualTo(204);
-        }
-
-        HttpResponse<String> get(String path) throws IOException, InterruptedException {
-            return client.send(request(path).GET().build(), HttpResponse.BodyHandlers.ofString());
-        }
-
-        HttpResponse<String> post(String path, String json) throws IOException, InterruptedException {
-            HttpRequest.Builder request = request(path)
-                    .header("Content-Type", "application/json")
-                    .POST(HttpRequest.BodyPublishers.ofString(json));
-            cookies.getCookieStore().getCookies().stream()
-                    .filter(cookie -> cookie.getName().equals("XSRF-TOKEN"))
-                    .map(HttpCookie::getValue)
-                    .findFirst()
-                    .ifPresent(token -> request.header("X-XSRF-TOKEN", token));
-            return client.send(request.build(), HttpResponse.BodyHandlers.ofString());
-        }
-
-        private HttpRequest.Builder request(String path) {
-            return HttpRequest.newBuilder(URI.create("http://localhost:" + port + path));
-        }
+    private static String credentials(String email, String password) {
+        return "{\"email\":\"" + email + "\",\"password\":\"" + password + "\"}";
     }
 }
