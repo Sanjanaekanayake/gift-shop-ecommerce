@@ -17,6 +17,7 @@ export class AdminLayout {
   protected readonly signingOut = signal(false);
   protected readonly sections = [
     { path: '/', label: 'Dashboard' },
+    { path: '/products', label: 'Products' },
     { path: '/categories', label: 'Categories' },
     { path: '/occasions', label: 'Occasions' },
   ];

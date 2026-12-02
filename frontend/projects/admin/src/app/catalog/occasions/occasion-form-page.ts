@@ -56,7 +56,7 @@ import { SLUG_PATTERN, slugFromName } from '../../shared/slug-from-name';
           <div class="mb-5 rounded border border-[#e8c5c5] bg-[#fbf0f0] px-4 py-3 text-sm text-[#8a3a3a]" role="alert">{{ problem }}</div>
         }
 
-        <div class="grid gap-x-4 gap-y-5 sm:grid-cols-2">
+        <div class="grid items-start gap-x-4 gap-y-5 sm:grid-cols-2">
           <mat-form-field>
             <mat-label>Name</mat-label>
             <input matInput formControlName="name" maxlength="80" autocomplete="off" required />

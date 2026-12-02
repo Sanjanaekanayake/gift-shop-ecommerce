@@ -3,7 +3,7 @@ import { HttpTestingController, provideHttpClientTesting } from '@angular/common
 import { TestBed } from '@angular/core/testing';
 import { provideRouter } from '@angular/router';
 import { App } from './app';
-import { shopCategory } from './catalog/shop-category.testing';
+import { shopCategory } from './catalog/catalog.testing';
 
 describe('App', () => {
   it('builds the menu from the categories the admin chose to show there', async () => {

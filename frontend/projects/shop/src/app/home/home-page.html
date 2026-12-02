@@ -64,6 +64,21 @@
   }
 </section>
 
+@if (featuredProducts().length > 0) {
+  <section class="mb-16" aria-labelledby="featured-heading">
+    <div class="mb-5">
+      <div class="text-[10px] font-bold uppercase tracking-[0.22em] text-[#95665b]">Customer favourites</div>
+      <h2 id="featured-heading" class="mt-2 font-serif text-[31px] font-medium text-cocoa">Little things they'll love</h2>
+      <p class="mt-1 text-[13px] text-[#735e56]">Thoughtful picks for gifting and treating.</p>
+    </div>
+    <ul class="grid grid-cols-2 gap-3 md:grid-cols-4 md:gap-5">
+      @for (product of featuredProducts(); track product.slug) {
+        <li class="min-w-0"><shop-product-card [product]="product" /></li>
+      }
+    </ul>
+  </section>
+}
+
 @if (occasions().length > 0) {
   <section
     class="mb-16 grid items-center gap-6 rounded-[5px] bg-[#f7eee8] px-5 py-8 md:grid-cols-2 md:px-9 md:py-11"
@@ -75,13 +90,18 @@
         Find the perfect gift<br />for every occasion.
       </h2>
       <p class="max-w-[420px] text-[13px] leading-[1.7] text-[#735e56]">
-        Birthdays, anniversaries, celebrations and just-because moments. Gift ideas for each occasion are on their way.
+        Birthdays, anniversaries, celebrations and just-because moments. Choose one to see our gift ideas.
       </p>
     </div>
     <ul class="grid grid-cols-2 gap-2.5">
       @for (occasion of occasions(); track occasion.slug) {
-        <li class="flex items-center justify-between rounded bg-paper p-4 font-serif text-[15px] text-cocoa">
-          {{ occasion.name }} <span class="font-sans text-[22px]" aria-hidden="true">{{ iconSymbol(occasion.icon) }}</span>
+        <li>
+          <a
+            [routerLink]="['/occasion', occasion.slug]"
+            class="flex h-full items-center justify-between rounded bg-paper p-4 font-serif text-[15px] text-cocoa no-underline transition hover:-translate-y-0.5 hover:text-rose"
+          >
+            {{ occasion.name }} <span class="font-sans text-[22px]" aria-hidden="true">{{ iconSymbol(occasion.icon) }}</span>
+          </a>
         </li>
       }
     </ul>

@@ -1,0 +1,100 @@
+<div class="flex flex-wrap items-end justify-between gap-4">
+  <div>
+    <div class="text-[10px] font-bold uppercase tracking-[2.7px] text-rose">Catalogue</div>
+    <h1 class="mt-2 font-serif text-4xl font-semibold text-cocoa">Products</h1>
+    <p class="mt-2 max-w-xl text-sm leading-relaxed text-muted">
+      Everything the shop sells. Only products marked "In the shop" are visible to shoppers.
+    </p>
+  </div>
+  <a matButton="filled" routerLink="/products/new">New product</a>
+</div>
+
+<div class="mt-6 h-1">
+  @if (loading()) {
+    <mat-progress-bar mode="indeterminate" aria-label="Loading" />
+  }
+</div>
+
+@if (loadFailed(); as message) {
+  <div class="mt-4 rounded border border-line bg-white p-5 text-sm" role="alert">
+    <p>{{ message }}</p>
+    <button matButton="outlined" type="button" class="mt-3" (click)="load()">Try again</button>
+  </div>
+} @else if (!loading() && products().length === 0) {
+  <div class="mt-4 rounded border border-dashed border-line bg-white p-8 text-center">
+    <p class="font-serif text-2xl text-cocoa">No products yet</p>
+    <p class="mt-1 text-sm text-muted">Add the first one, for example "Assorted Praline Box".</p>
+    <a matButton="filled" routerLink="/products/new" class="mt-4">New product</a>
+  </div>
+} @else if (!loading()) {
+  <div class="mt-4 flex flex-wrap items-center justify-between gap-3">
+    <div class="flex flex-wrap gap-2" role="group" aria-label="Show products by status">
+      @for (filter of filters; track filter.value) {
+        <button
+          type="button"
+          class="rounded-full border px-3 py-1 text-sm"
+          [class]="statusFilter() === filter.value ? 'border-cocoa bg-cocoa text-white' : 'border-line bg-white text-cocoa hover:bg-cream'"
+          [attr.aria-pressed]="statusFilter() === filter.value"
+          (click)="statusFilter.set(filter.value)"
+        >
+          {{ filter.label }} <span class="opacity-70">({{ countFor(filter.value) }})</span>
+        </button>
+      }
+    </div>
+    <mat-form-field class="w-full sm:w-64">
+      <mat-label>Search by name or SKU</mat-label>
+      <input matInput #search type="search" autocomplete="off" (input)="searchTyped(search)" />
+    </mat-form-field>
+  </div>
+
+  @if (shown().length === 0) {
+    <p class="mt-4 rounded border border-dashed border-line bg-white p-6 text-center text-sm text-muted">No products match.</p>
+  } @else {
+    <ul class="mt-4 divide-y divide-line overflow-hidden rounded border border-line bg-white" aria-label="Products">
+      @for (product of shown(); track product.id) {
+        <li class="flex items-center gap-3 px-3 py-3 sm:gap-4">
+          <div class="grid size-14 shrink-0 place-items-center overflow-hidden rounded border border-line bg-cream text-2xl">
+            @if (product.imageUrl) {
+              <img [src]="product.imageUrl" alt="" class="size-full object-cover" width="56" height="56" />
+            } @else {
+              <span aria-hidden="true">🎁</span>
+            }
+          </div>
+
+          <div class="min-w-0 flex-1">
+            <a [routerLink]="['/products', product.id]" class="font-medium text-cocoa no-underline hover:underline">{{ product.name }}</a>
+            <div class="truncate text-xs text-muted">
+              {{ product.sku }}
+              @if (product.categoryNames.length > 0) {
+                · {{ product.categoryNames.join(', ') }}
+              }
+            </div>
+            <div class="mt-1 flex flex-wrap gap-1.5">
+              <span
+                class="rounded-sm px-1.5 py-0.5 text-[11px]"
+                [class]="product.status === 'ACTIVE' ? 'bg-[#e3efe3] text-[#355e35]' : 'bg-cream text-muted'"
+                >{{ statuses[product.status].label }}</span
+              >
+              @if (product.featured) {
+                <span class="rounded-sm bg-cream px-1.5 py-0.5 text-[11px] text-muted">Featured</span>
+              }
+              @if (product.stockOnHand === 0) {
+                <span class="rounded-sm bg-[#f3e1e1] px-1.5 py-0.5 text-[11px] text-[#8a3a3a]">Out of stock</span>
+              } @else if (isLowOnStock(product)) {
+                <span class="rounded-sm bg-[#fbf0dc] px-1.5 py-0.5 text-[11px] text-[#7a5a1f]">Low stock</span>
+              }
+            </div>
+          </div>
+
+          <div class="shrink-0 text-right text-sm">
+            <div class="font-medium text-cocoa">{{ rupees(product.price) }}</div>
+            @if (product.compareAtPrice) {
+              <div class="text-xs text-muted line-through">{{ rupees(product.compareAtPrice) }}</div>
+            }
+            <div class="text-xs text-muted">{{ product.stockOnHand }} in stock</div>
+          </div>
+        </li>
+      }
+    </ul>
+  }
+}

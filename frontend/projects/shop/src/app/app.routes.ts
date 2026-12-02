@@ -11,6 +11,14 @@ export const routes: Routes = [
     loadComponent: () => import('./catalog/category-page').then((page) => page.CategoryPage),
   },
   {
+    path: 'occasion/:slug',
+    loadComponent: () => import('./catalog/occasion-page').then((page) => page.OccasionPage),
+  },
+  {
+    path: 'product/:slug',
+    loadComponent: () => import('./catalog/product-page').then((page) => page.ProductPage),
+  },
+  {
     path: '**',
     title: "Page not found | Aachi's",
     loadComponent: () => import('./not-found/not-found-page').then((page) => page.NotFoundPage),

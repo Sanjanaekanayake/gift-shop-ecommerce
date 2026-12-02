@@ -4,6 +4,7 @@ import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Query;
 
 import java.util.List;
+import java.util.Optional;
 import java.util.UUID;
 
 interface OccasionRepository extends JpaRepository<Occasion, UUID> {
@@ -11,6 +12,10 @@ interface OccasionRepository extends JpaRepository<Occasion, UUID> {
     List<Occasion> findAllByOrderByDisplayOrderAscNameAsc();
 
     List<Occasion> findByActiveTrueOrderByDisplayOrderAscNameAsc();
+
+    Optional<Occasion> findBySlugAndActiveTrue(String slug);
+
+    Optional<Occasion> findBySlug(String slug);
 
     boolean existsBySlug(String slug);
 

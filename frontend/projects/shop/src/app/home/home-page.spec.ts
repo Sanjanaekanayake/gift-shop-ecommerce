@@ -2,7 +2,8 @@ import { provideHttpClient } from '@angular/common/http';
 import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
 import { TestBed } from '@angular/core/testing';
 import { provideRouter } from '@angular/router';
-import { shopCategory } from '../catalog/shop-category.testing';
+import { ShopProductList } from '@giftshop/api-client';
+import { shopCategory, shopProductCard, shopProductList } from '../catalog/catalog.testing';
 import { HomePage } from './home-page';
 
 describe('HomePage', () => {
@@ -18,6 +19,12 @@ describe('HomePage', () => {
 
   afterEach(() => http.verify());
 
+  function answerFeaturedProducts(body: ShopProductList | null, status = 200): void {
+    http
+      .expectOne((request) => request.url === '/api/v1/products' && request.params.get('featured') === 'true')
+      .flush(body, { status, statusText: status === 200 ? 'OK' : 'Unavailable' });
+  }
+
   it('shows a tile for each home page category, with its picture or icon', async () => {
     const fixture = TestBed.createComponent(HomePage);
     http.expectOne('/api/v1/categories').flush([
@@ -25,6 +32,7 @@ describe('HomePage', () => {
       shopCategory('chocolates', 'Chocolates', { icon: 'CHOCOLATE' }),
       shopCategory('hidden-from-home', 'Not here', { showOnHomepage: false }),
     ]);
+    answerFeaturedProducts(shopProductList([]));
     http.expectOne('/api/v1/occasions').flush([{ slug: 'birthday', name: 'Birthday', icon: 'CAKE' }]);
     await fixture.whenStable();
     const page = fixture.nativeElement as HTMLElement;
@@ -34,12 +42,26 @@ describe('HomePage', () => {
     expect(tiles[0].querySelector('img')!.getAttribute('src')).toBe('/api/v1/media/categories/abc.jpg');
     expect(tiles[0].textContent).toContain('Ready to delight');
     expect(tiles[1].textContent).toContain('🍫');
-    expect(page.textContent).toContain('Birthday');
+    expect(page.querySelector('a[href="/occasion/birthday"]')!.textContent).toContain('Birthday');
+    expect(page.querySelector('#featured-heading')).toBeNull();
+  });
+
+  it('shows the featured products', async () => {
+    const fixture = TestBed.createComponent(HomePage);
+    http.expectOne('/api/v1/categories').flush([]);
+    answerFeaturedProducts(shopProductList([shopProductCard('assorted-praline-box', 'Assorted Praline Box')]));
+    http.expectOne('/api/v1/occasions').flush([]);
+    await fixture.whenStable();
+    const page = fixture.nativeElement as HTMLElement;
+
+    expect(page.querySelector('#featured-heading')).not.toBeNull();
+    expect(page.querySelector('a[href="/product/assorted-praline-box"]')!.textContent).toContain('Rs. 2,450.00');
   });
 
   it('says so politely when the catalogue cannot be reached', async () => {
     const fixture = TestBed.createComponent(HomePage);
     http.expectOne('/api/v1/categories').flush(null, { status: 503, statusText: 'Unavailable' });
+    answerFeaturedProducts(null, 503);
     http.expectOne('/api/v1/occasions').flush([]);
     await fixture.whenStable();
 

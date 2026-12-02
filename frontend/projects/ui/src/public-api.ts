@@ -3,3 +3,4 @@
  * The theme lives in styles/theme.css.
  */
 export * from './catalog-icons';
+export * from './money';

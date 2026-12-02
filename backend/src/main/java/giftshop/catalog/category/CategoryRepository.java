@@ -15,6 +15,8 @@ interface CategoryRepository extends JpaRepository<Category, UUID> {
 
     Optional<Category> findBySlugAndActiveTrue(String slug);
 
+    Optional<Category> findBySlug(String slug);
+
     boolean existsBySlug(String slug);
 
     boolean existsBySlugAndIdNot(String slug, UUID id);

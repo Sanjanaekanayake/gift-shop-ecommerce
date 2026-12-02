@@ -3,24 +3,26 @@ import { Component, RESPONSE_INIT, effect, inject } from '@angular/core';
 import { toSignal } from '@angular/core/rxjs-interop';
 import { Title } from '@angular/platform-browser';
 import { ActivatedRoute, RouterLink } from '@angular/router';
-import { ShopCatalogueApi, ShopCategory } from '@giftshop/api-client';
+import { ShopCatalogueApi, ShopCategory, ShopProductList } from '@giftshop/api-client';
 import { catalogIconSymbol } from '@giftshop/ui';
-import { catchError, map, of, switchMap } from 'rxjs';
+import { catchError, combineLatest, forkJoin, map, of, switchMap } from 'rxjs';
+import { PRODUCTS_PER_PAGE, ProductGrid, pageIndexFrom } from './product-grid';
 
 type CategoryLookup =
   | { state: 'loading' }
-  | { state: 'found'; category: ShopCategory }
+  | { state: 'found'; category: ShopCategory; products: ShopProductList | null }
   | { state: 'not-found' }
   | { state: 'unavailable' };
 
-/** /category/:slug — the category's name, picture and description. Products are listed here from Stage 3. */
+/** /category/:slug?page=2 — the category's name, picture and description, then its products. */
 @Component({
   selector: 'shop-category-page',
-  imports: [RouterLink],
+  imports: [RouterLink, ProductGrid],
   template: `
     @switch (lookup().state) {
       @case ('found') {
-        @let category = found()!;
+        @let category = found()!.category;
+        @let products = found()!.products;
         <nav class="mt-6 flex gap-1.5 text-xs text-muted" aria-label="Breadcrumb">
           <a routerLink="/" class="no-underline hover:text-rose">Home</a>
           <span aria-hidden="true">/</span>
@@ -44,9 +46,16 @@ type CategoryLookup =
             }
           </div>
         </section>
-        <p class="mt-10 rounded border border-dashed border-line bg-white p-8 text-center text-sm text-muted">
-          New gifts for this collection are on their way. Please check back soon.
-        </p>
+
+        <section class="mt-10" aria-label="Products">
+          @if (products) {
+            <shop-product-grid [products]="products" emptyMessage="New gifts for this collection are on their way. Please check back soon." />
+          } @else {
+            <p class="rounded border border-line bg-white p-5 text-sm text-muted">
+              The gifts in this collection could not be loaded. Please try again in a moment.
+            </p>
+          }
+        </section>
       }
       @case ('not-found') {
         <div class="py-20 text-center">
@@ -66,22 +75,29 @@ type CategoryLookup =
 export class CategoryPage {
   private readonly api = inject(ShopCatalogueApi);
   private readonly title = inject(Title);
+  private readonly route = inject(ActivatedRoute);
   /** Only present while rendering on the server: lets a missing category answer with HTTP 404. */
   private readonly response = inject(RESPONSE_INIT, { optional: true });
 
   protected readonly iconSymbol = catalogIconSymbol;
   protected readonly lookup = toSignal(
-    inject(ActivatedRoute).paramMap.pipe(
-      switchMap((params) =>
-        this.api.category(params.get('slug') ?? '').pipe(
-          map((category): CategoryLookup => ({ state: 'found', category })),
+    combineLatest([this.route.paramMap, this.route.queryParamMap]).pipe(
+      switchMap(([params, query]) => {
+        const slug = params.get('slug') ?? '';
+        return forkJoin({
+          category: this.api.category(slug),
+          products: this.api
+            .products({ category: slug, page: pageIndexFrom(query.get('page')), size: PRODUCTS_PER_PAGE })
+            .pipe(catchError(() => of(null))),
+        }).pipe(
+          map(({ category, products }): CategoryLookup => ({ state: 'found', category, products })),
           catchError((error: unknown) =>
             of<CategoryLookup>(
               error instanceof HttpErrorResponse && error.status === 404 ? { state: 'not-found' } : { state: 'unavailable' },
             ),
           ),
-        ),
-      ),
+        );
+      }),
     ),
     { initialValue: { state: 'loading' } as CategoryLookup },
   );
@@ -100,8 +116,8 @@ export class CategoryPage {
     });
   }
 
-  protected found(): ShopCategory | null {
+  protected found(): Extract<CategoryLookup, { state: 'found' }> | null {
     const lookup = this.lookup();
-    return lookup.state === 'found' ? lookup.category : null;
+    return lookup.state === 'found' ? lookup : null;
   }
 }

@@ -11,6 +11,7 @@ spring:
       ddl-auto: validate          # Flyway owns the schema; Hibernate only checks it
     properties:
       hibernate.jdbc.time_zone: UTC
+      hibernate.default_batch_fetch_size: 50   # lists load prices, pictures and links in a few queries, not one per product
   flyway:
     enabled: true
     locations: classpath:db/migration

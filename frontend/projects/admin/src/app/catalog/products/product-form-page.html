@@ -1,0 +1,329 @@
+<a routerLink="/products" class="text-sm text-muted no-underline hover:text-cocoa">← All products</a>
+
+<h1 class="mt-3 font-serif text-4xl font-semibold text-cocoa">
+  {{ isNew ? 'New product' : (product()?.name ?? 'Edit product') }}
+</h1>
+
+<div class="mt-4 h-1">
+  @if (loading() || saving()) {
+    <mat-progress-bar mode="indeterminate" aria-label="Working" />
+  }
+</div>
+
+@if (loadFailed(); as message) {
+  <div class="mt-4 rounded border border-line bg-white p-5 text-sm" role="alert">
+    {{ message }} <a routerLink="/products">Back to products</a>
+  </div>
+} @else if (!loading()) {
+  <div class="mt-4 grid gap-6 lg:grid-cols-[minmax(0,1fr)_320px]">
+    <form [formGroup]="form" (ngSubmit)="save()" class="rounded border border-line bg-white p-5 sm:p-6" novalidate>
+      @if (formProblem(); as problem) {
+        <div class="mb-5 rounded border border-[#e8c5c5] bg-[#fbf0f0] px-4 py-3 text-sm text-[#8a3a3a]" role="alert">
+          {{ problem }}
+        </div>
+      }
+
+      <!-- Details -->
+      <fieldset class="grid items-start gap-x-4 gap-y-5 sm:grid-cols-2">
+        <legend class="sr-only">Details</legend>
+        <h2 class="font-serif text-2xl font-semibold text-cocoa sm:col-span-2">Details</h2>
+
+        <mat-form-field class="sm:col-span-2">
+          <mat-label>Name</mat-label>
+          <input matInput formControlName="name" maxlength="160" autocomplete="off" required />
+          <mat-hint>For example "Assorted Praline Box".</mat-hint>
+          @if (form.controls.name.hasError('required')) {
+            <mat-error>Enter a name.</mat-error>
+          } @else if (form.controls.name.hasError('server')) {
+            <mat-error>{{ form.controls.name.getError('server') }}</mat-error>
+          }
+        </mat-form-field>
+
+        <mat-form-field class="sm:col-span-2">
+          <mat-label>Web address</mat-label>
+          <span matTextPrefix class="text-muted">/product/</span>
+          <input matInput formControlName="slug" maxlength="100" autocomplete="off" (input)="slugTyped()" />
+          @if (isNew) {
+            <mat-hint>Made from the name. Lower-case letters, numbers and hyphens.</mat-hint>
+          } @else {
+            <mat-hint>Changing it breaks links that people have saved or shared.</mat-hint>
+          }
+          @if (form.controls.slug.hasError('pattern')) {
+            <mat-error>Use lower-case letters, numbers and single hyphens, e.g. praline-box.</mat-error>
+          } @else if (form.controls.slug.hasError('server')) {
+            <mat-error>{{ form.controls.slug.getError('server') }}</mat-error>
+          }
+        </mat-form-field>
+
+        <mat-form-field class="sm:col-span-2">
+          <mat-label>Short description</mat-label>
+          <input matInput formControlName="shortDescription" maxlength="200" autocomplete="off" />
+          <mat-hint>One line under the name, e.g. "Hand-finished pralines in a keepsake box".</mat-hint>
+          @if (form.controls.shortDescription.hasError('server')) {
+            <mat-error>{{ form.controls.shortDescription.getError('server') }}</mat-error>
+          }
+        </mat-form-field>
+
+        <mat-form-field class="sm:col-span-2">
+          <mat-label>Description</mat-label>
+          <textarea matInput formControlName="description" rows="5" maxlength="5000"></textarea>
+          <mat-hint>Optional. What is inside, sizes, flavours. Shown on the product page.</mat-hint>
+          @if (form.controls.description.hasError('server')) {
+            <mat-error>{{ form.controls.description.getError('server') }}</mat-error>
+          }
+        </mat-form-field>
+
+        <mat-form-field>
+          <mat-label>Brand</mat-label>
+          <input matInput formControlName="brand" maxlength="80" autocomplete="off" />
+          <mat-hint>Optional.</mat-hint>
+        </mat-form-field>
+
+        <mat-form-field>
+          <mat-label>Label on the picture</mat-label>
+          <input matInput formControlName="tagLabel" maxlength="30" autocomplete="off" />
+          <mat-hint>Optional, e.g. "Bestseller" or "New".</mat-hint>
+        </mat-form-field>
+      </fieldset>
+
+      <!-- Price -->
+      <fieldset class="mt-6 grid items-start gap-x-4 gap-y-5 border-t border-line pt-5 sm:grid-cols-2">
+        <legend class="sr-only">Price</legend>
+        <h2 class="font-serif text-2xl font-semibold text-cocoa sm:col-span-2">Price</h2>
+
+        <mat-form-field>
+          <mat-label>Price</mat-label>
+          <span matTextPrefix class="text-muted">Rs.&nbsp;</span>
+          <input matInput type="number" formControlName="price" min="0" step="0.01" inputmode="decimal" required />
+          @if (form.controls.price.hasError('required')) {
+            <mat-error>Enter the price.</mat-error>
+          } @else if (form.controls.price.hasError('min')) {
+            <mat-error>The price cannot be negative.</mat-error>
+          } @else if (form.controls.price.hasError('server')) {
+            <mat-error>{{ form.controls.price.getError('server') }}</mat-error>
+          }
+        </mat-form-field>
+
+        <mat-form-field>
+          <mat-label>"Was" price</mat-label>
+          <span matTextPrefix class="text-muted">Rs.&nbsp;</span>
+          <input matInput type="number" formControlName="compareAtPrice" min="0" step="0.01" inputmode="decimal" />
+          <mat-hint>Optional. Shown crossed out to show an offer.</mat-hint>
+          @if (form.controls.compareAtPrice.hasError('min')) {
+            <mat-error>Leave it empty, or enter an amount above zero.</mat-error>
+          } @else if (form.controls.compareAtPrice.hasError('server')) {
+            <mat-error>{{ form.controls.compareAtPrice.getError('server') }}</mat-error>
+          }
+        </mat-form-field>
+
+        <mat-form-field>
+          <mat-label>SKU</mat-label>
+          <input matInput formControlName="sku" maxlength="60" autocomplete="off" />
+          <mat-hint>Your own product code. Leave empty to make one from the name.</mat-hint>
+          @if (form.controls.sku.hasError('pattern')) {
+            <mat-error>Use letters, numbers and single hyphens, e.g. CHOC-BOX-12.</mat-error>
+          } @else if (form.controls.sku.hasError('server')) {
+            <mat-error>{{ form.controls.sku.getError('server') }}</mat-error>
+          }
+        </mat-form-field>
+
+        <mat-form-field>
+          <mat-label>Weight</mat-label>
+          <input matInput type="number" formControlName="weightGrams" min="1" step="1" inputmode="numeric" />
+          <span matTextSuffix class="text-muted">g</span>
+          <mat-hint>Optional.</mat-hint>
+          @if (form.controls.weightGrams.invalid) {
+            <mat-error>Enter a whole number of grams, or leave it empty.</mat-error>
+          }
+        </mat-form-field>
+      </fieldset>
+
+      <!-- Stock -->
+      <fieldset class="mt-6 grid items-start gap-x-4 gap-y-5 border-t border-line pt-5 sm:grid-cols-2">
+        <legend class="sr-only">Stock</legend>
+        <h2 class="font-serif text-2xl font-semibold text-cocoa sm:col-span-2">Stock</h2>
+
+        @if (isNew) {
+          <mat-form-field>
+            <mat-label>Opening stock</mat-label>
+            <input matInput type="number" formControlName="openingStock" min="0" step="1" inputmode="numeric" />
+            <mat-hint>How many you have now. Later changes go through "Change stock".</mat-hint>
+            @if (form.controls.openingStock.invalid) {
+              <mat-error>Enter 0 or more.</mat-error>
+            }
+          </mat-form-field>
+        } @else if (product(); as current) {
+          <div class="flex items-center justify-between gap-3 rounded border border-line bg-cream px-4 py-3">
+            <div>
+              <div class="text-xs text-muted">In stock</div>
+              <div class="font-serif text-3xl font-semibold text-cocoa">{{ current.stockOnHand }}</div>
+            </div>
+            <button matButton="outlined" type="button" (click)="changeStock()">Change stock</button>
+          </div>
+        }
+
+        <mat-form-field>
+          <mat-label>Low stock warning at</mat-label>
+          <input matInput type="number" formControlName="lowStockAlert" min="0" step="1" inputmode="numeric" required />
+          <mat-hint>Marked "Low stock" here, and shoppers see "Only N left".</mat-hint>
+          @if (form.controls.lowStockAlert.invalid) {
+            <mat-error>Enter 0 or more.</mat-error>
+          }
+        </mat-form-field>
+      </fieldset>
+
+      <!-- Where it appears -->
+      <fieldset class="mt-6 grid items-start gap-x-4 gap-y-5 border-t border-line pt-5 sm:grid-cols-2">
+        <legend class="sr-only">Where it appears</legend>
+        <h2 class="font-serif text-2xl font-semibold text-cocoa sm:col-span-2">Where it appears</h2>
+
+        <mat-form-field class="sm:col-span-2">
+          <mat-label>Status</mat-label>
+          <mat-select formControlName="status">
+            @for (status of statusKeys; track status) {
+              <mat-option [value]="status">{{ statuses[status].label }}</mat-option>
+            }
+          </mat-select>
+          <mat-hint>{{ statuses[form.controls.status.value].hint }}</mat-hint>
+        </mat-form-field>
+
+        <mat-form-field>
+          <mat-label>Categories</mat-label>
+          <mat-select formControlName="categoryIds" multiple>
+            @for (category of categories(); track category.id) {
+              <mat-option [value]="category.id">{{ category.name }}{{ category.active ? '' : ' (hidden)' }}</mat-option>
+            }
+          </mat-select>
+          <mat-hint>The first one in shop order labels the product.</mat-hint>
+          @if (form.controls.categoryIds.hasError('server')) {
+            <mat-error>{{ form.controls.categoryIds.getError('server') }}</mat-error>
+          }
+        </mat-form-field>
+
+        <mat-form-field>
+          <mat-label>Occasions</mat-label>
+          <mat-select formControlName="occasionIds" multiple>
+            @for (occasion of occasions(); track occasion.id) {
+              <mat-option [value]="occasion.id">{{ occasion.name }}{{ occasion.active ? '' : ' (hidden)' }}</mat-option>
+            }
+          </mat-select>
+          <mat-hint>Optional, e.g. Birthday.</mat-hint>
+          @if (form.controls.occasionIds.hasError('server')) {
+            <mat-error>{{ form.controls.occasionIds.getError('server') }}</mat-error>
+          }
+        </mat-form-field>
+
+        <div class="grid gap-3 sm:col-span-2">
+          <mat-slide-toggle formControlName="featured">Feature on the home page</mat-slide-toggle>
+          <mat-slide-toggle formControlName="giftWrappable">Can be gift wrapped</mat-slide-toggle>
+          <mat-slide-toggle formControlName="perishable">Perishable (keep cool)</mat-slide-toggle>
+        </div>
+      </fieldset>
+
+      <div class="mt-6 flex flex-wrap items-center gap-3 border-t border-line pt-5">
+        <button matButton="filled" type="submit" [disabled]="saving()">
+          {{ saving() ? 'Saving…' : isNew ? 'Create product' : 'Save changes' }}
+        </button>
+        <a matButton routerLink="/products">Cancel</a>
+        @if (!isNew) {
+          <button matButton="outlined" type="button" class="danger-button ml-auto" (click)="delete()" [disabled]="saving()">
+            Delete
+          </button>
+        }
+      </div>
+    </form>
+
+    <div class="grid h-fit gap-6">
+      <section class="rounded border border-line bg-white p-5" aria-labelledby="pictures-heading">
+        <h2 id="pictures-heading" class="font-serif text-2xl font-semibold text-cocoa">Pictures</h2>
+
+        @if (isNew) {
+          <p class="mt-2 text-sm text-muted">Create the product first, then add its pictures here.</p>
+        } @else if (product(); as current) {
+          <p class="mt-1 text-xs text-muted">JPEG or PNG, up to 5 MB each, at most {{ maxImages }}. The first is the main picture. Square pictures look best.</p>
+
+          @if (imageProblem(); as problem) {
+            <p class="mt-2 text-sm text-[#8a3a3a]" role="alert">{{ problem }}</p>
+          }
+
+          @if (current.images.length > 0) {
+            <ol class="mt-3 grid grid-cols-2 gap-3" aria-label="Pictures in order">
+              @for (image of current.images; track image.id; let position = $index; let first = $first; let last = $last) {
+                <li class="overflow-hidden rounded border border-line">
+                  <div class="relative aspect-square bg-cream">
+                    <img [src]="image.url" [alt]="current.name + ' (' + (position + 1) + ' of ' + current.images.length + ')'" class="size-full object-cover" />
+                    @if (first) {
+                      <span class="absolute left-1.5 top-1.5 rounded-sm bg-cocoa px-1.5 py-0.5 text-[10px] text-white">Main</span>
+                    }
+                  </div>
+                  <div class="flex items-center justify-between px-1 py-0.5">
+                    <div>
+                      <button type="button" class="px-1.5 py-1 text-cocoa disabled:opacity-30" [disabled]="first || imagesBusy()"
+                        (click)="moveImage(position, position - 1)" [attr.aria-label]="'Move picture ' + (position + 1) + ' earlier'">←</button>
+                      <button type="button" class="px-1.5 py-1 text-cocoa disabled:opacity-30" [disabled]="last || imagesBusy()"
+                        (click)="moveImage(position, position + 1)" [attr.aria-label]="'Move picture ' + (position + 1) + ' later'">→</button>
+                    </div>
+                    <button type="button" class="px-1.5 py-1 text-xs text-[#8a3a3a] disabled:opacity-30" [disabled]="imagesBusy()"
+                      (click)="removeImage(image.id)" [attr.aria-label]="'Remove picture ' + (position + 1)">Remove</button>
+                  </div>
+                </li>
+              }
+            </ol>
+          } @else {
+            <div class="mt-3 grid aspect-square place-items-center rounded border border-dashed border-line bg-cream text-sm text-muted">
+              No pictures yet
+            </div>
+          }
+
+          <input
+            #imageInput
+            type="file"
+            accept="image/jpeg,image/png"
+            multiple
+            class="sr-only"
+            (change)="imagesChosen(imageInput)"
+            aria-label="Choose pictures"
+          />
+          <button
+            matButton="outlined"
+            type="button"
+            class="mt-3"
+            (click)="imageInput.click()"
+            [disabled]="imagesBusy() || current.images.length >= maxImages"
+          >
+            {{ imagesBusy() ? 'Working…' : 'Add pictures' }}
+          </button>
+        }
+      </section>
+
+      @if (!isNew) {
+        <section class="rounded border border-line bg-white p-5" aria-labelledby="stock-history-heading">
+          <h2 id="stock-history-heading" class="font-serif text-2xl font-semibold text-cocoa">Stock history</h2>
+          @if (stockHistory().length === 0) {
+            <p class="mt-2 text-sm text-muted">No stock changes yet.</p>
+          } @else {
+            <ol class="mt-3 divide-y divide-line text-sm">
+              @for (movement of stockHistory(); track movement.id) {
+                <li class="py-2">
+                  <div class="flex justify-between gap-2">
+                    <span class="text-cocoa">{{ movementLabels[movement.type] }}</span>
+                    <span [class]="movement.quantity > 0 ? 'text-[#355e35]' : 'text-[#8a3a3a]'">{{ movementQuantity(movement) }}</span>
+                  </div>
+                  <div class="text-xs text-muted">
+                    {{ movement.createdAt | date: 'd MMM y, h:mm a' }} · now {{ movement.stockAfter }}
+                    @if (movement.recordedBy) {
+                      · {{ movement.recordedBy }}
+                    }
+                  </div>
+                  @if (movement.reason) {
+                    <div class="text-xs text-muted">{{ movement.reason }}</div>
+                  }
+                </li>
+              }
+            </ol>
+          }
+        </section>
+      }
+    </div>
+  </div>
+}

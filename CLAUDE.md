@@ -23,7 +23,7 @@ Personal project, hosted on a personal GitHub account.
   - `shop`: customer site with SSR, Tailwind 4, selector prefix `shop`.
   - `admin`: back office with Angular Material (brand theme in `projects/admin/src/material-theme.scss`),
     prefix `admin`. PrimeNG is not used: from v22 it needs a commercial/community license key.
-  - `ui`: shared brand theme (`src/styles/theme.css`) and components, import as `@giftshop/ui`.
+  - `ui`: shared brand theme (`src/styles/theme.css`), catalogue icons and `formatRupees`, import as `@giftshop/ui`.
   - `api-client`: typed API calls and models, import as `@giftshop/api-client`. Hand-written for now
     (`pnpm api:generate` can replace it later).
   - The shop renders every page on the server per request (`RenderMode.Server`); during rendering it
@@ -48,9 +48,19 @@ Personal project, hosted on a personal GitHub account.
 - Images (`giftshop.media`): `ImageUploads.store(file, folder)` accepts JPEG/PNG up to 5 MB, re-encodes
   (strips metadata, applies EXIF rotation, max 1600 px) and saves under a random key through
   `ImageStorage` (local folder `backend/data/uploads` now, Cloudflare R2 later). Served at `/api/v1/media/**`.
-- Product variants are out of scope for the MVP: one price and one stock count per product.
-- Errors: throw `NotFoundException` / `ConflictException` / `InvalidRequestException` (`giftshop.common.web`);
-  `ApiExceptionHandler` turns them into problem responses whose `detail` is shown to the user as-is.
+- Products (`giftshop.catalog.product`): admin CRUD under `/api/v1/admin/products` (+ `/images`,
+  `/images/display-order`, `/stock-movements`); public `GET /api/v1/products?category=&occasion=&featured=&page=&size=`
+  and `/api/v1/products/{slug}` (ACTIVE products only). Status DRAFT / ACTIVE / INACTIVE / ARCHIVED.
+- Product variants are out of scope for the MVP: each product has exactly one hidden option
+  (`ProductOption`, table `product_variants`, named "Standard") holding price, "was" price (`compare_at_price`),
+  SKU and stock. Cart, order lines and the stock ledger point at that option, so sizes can be added later.
+- Stock changes only through `StockLedger` (row lock + `inventory_transactions` line); the entity never
+  writes `stock_on_hand`. Products that were ordered cannot be deleted (archive them instead).
+- The `dev` profile adds 8 sample draft products on start when there are none (`DevSampleProducts`).
+- Errors: throw `NotFoundException` / `ConflictException` / `InvalidRequestException` / `InvalidFieldException`
+  (`giftshop.common.web`); `ApiExceptionHandler` turns them into problem responses whose `detail` is shown to
+  the user as-is, with per-field messages under `errors`.
+- Other modules learn who is signed in through `giftshop.identity.AccountDirectory` (session principal = account id).
 - Times are stored in UTC.
 
 ## Commands

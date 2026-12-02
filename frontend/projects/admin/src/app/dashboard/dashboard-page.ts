@@ -12,10 +12,14 @@ import { AuthService } from '../auth/auth.service';
       Welcome, {{ user()?.firstName }}.
     </h1>
     <p class="mt-3 max-w-xl text-sm leading-relaxed text-muted">
-      Set up how the shop is organised. Products, orders and delivery management will appear here as they are built.
+      Manage what the shop sells and how it is organised. Orders and delivery management will appear here as they are built.
     </p>
 
-    <div class="mt-8 grid gap-4 sm:grid-cols-2">
+    <div class="mt-8 grid gap-4 sm:grid-cols-3">
+      <a routerLink="/products" class="block rounded border border-line bg-white p-5 text-cocoa no-underline hover:bg-cream">
+        <strong class="font-serif text-xl font-semibold">Products</strong>
+        <span class="mt-1 block text-sm text-muted">What the shop sells: prices, pictures and stock.</span>
+      </a>
       <a routerLink="/categories" class="block rounded border border-line bg-white p-5 text-cocoa no-underline hover:bg-cream">
         <strong class="font-serif text-xl font-semibold">Categories</strong>
         <span class="mt-1 block text-sm text-muted">Shop sections on the home page and in the menu.</span>

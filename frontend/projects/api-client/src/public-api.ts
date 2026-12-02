@@ -4,3 +4,4 @@
  */
 export * from './catalog/shop-catalogue';
 export * from './catalog/admin-catalogue';
+export * from './catalog/admin-products';

@@ -82,6 +82,9 @@ pnpm ng serve admin    # http://localhost:4300
 .\infrastructure\local\stop-services.ps1
 ```
 
+With the `dev` profile, an empty database gets 8 sample products as drafts; publish them in the admin
+(Products → set status to "In the shop") to see them in the shop.
+
 Uploaded images are saved in `backend/data/uploads` (gitignored; change with `MEDIA_FOLDER`).
 When the shop's server-side rendering runs somewhere other than next to the backend, set
 `API_ORIGIN` (for example `http://backend:8080`).
@@ -98,5 +101,5 @@ cd backend;  .\mvnw verify
 cd frontend; pnpm ng test shop --watch=false; pnpm ng test admin --watch=false
 ```
 
-The end-to-end backend tests (sign-in, catalogue administration) use Testcontainers and are skipped
+The end-to-end backend tests (sign-in, catalogue and product administration) use Testcontainers and are skipped
 when Docker is not available; they run in GitHub Actions and in Codespaces.
