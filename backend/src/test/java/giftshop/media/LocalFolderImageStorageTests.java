@@ -53,6 +53,6 @@ class LocalFolderImageStorageTests {
     }
 
     private static LocalFolderImageStorage storageIn(Path folder) {
-        return new LocalFolderImageStorage(new MediaProperties(folder, 5_242_880, 6000, 1600));
+        return new LocalFolderImageStorage(new MediaProperties(folder, 5_242_880, 6000, 1600, null));
     }
 }

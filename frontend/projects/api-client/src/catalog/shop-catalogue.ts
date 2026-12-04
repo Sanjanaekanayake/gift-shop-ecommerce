@@ -73,13 +73,35 @@ export interface ShopProduct {
   weightGrams: number | null;
 }
 
+/** How a list is ordered. "featured" (the default) shows featured gifts first. */
+export type ShopProductSort = 'featured' | 'newest' | 'price-low' | 'price-high';
+
 /** Which products to list. Leave everything out for all products in the shop. */
 export interface ShopProductQuery {
   category?: string;
   occasion?: string;
   featured?: boolean;
+  /** Search words; each matches the start of a word in the name, brand or short description. */
+  q?: string;
+  minPrice?: number;
+  maxPrice?: number;
+  sort?: ShopProductSort;
   page?: number;
   size?: number;
+}
+
+/** A home page banner: HERO at the top, PROMO panels further down. */
+export interface ShopBanner {
+  placement: 'HERO' | 'PROMO';
+  eyebrow: string | null;
+  title: string;
+  /** Shown after the title in rose italics, e.g. "smile." */
+  highlight: string | null;
+  subtitle: string | null;
+  buttonLabel: string | null;
+  /** A shop path ("/category/chocolates") or a full https:// address. */
+  link: string | null;
+  imageUrl: string | null;
 }
 
 /** Public catalogue endpoints used by the shop. */
@@ -115,5 +137,15 @@ export class ShopCatalogueApi {
 
   product(slug: string): Observable<ShopProduct> {
     return this.http.get<ShopProduct>(`/api/v1/products/${encodeURIComponent(slug)}`);
+  }
+
+  /** Up to 4 other gifts from the product's main category. */
+  related(slug: string): Observable<ShopProductCard[]> {
+    return this.http.get<ShopProductCard[]>(`/api/v1/products/${encodeURIComponent(slug)}/related`);
+  }
+
+  /** Banners showing now, in display order. */
+  banners(): Observable<ShopBanner[]> {
+    return this.http.get<ShopBanner[]>('/api/v1/banners');
   }
 }

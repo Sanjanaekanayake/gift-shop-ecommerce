@@ -85,6 +85,21 @@ pnpm ng serve admin    # http://localhost:4300
 With the `dev` profile, an empty database gets 8 sample products as drafts; publish them in the admin
 (Products → set status to "In the shop") to see them in the shop.
 
+Order emails go to Mailpit (http://localhost:8025) in development. Set `SHOP_INBOX` to also get a "new order"
+email for the shop.
+
+## Trying the whole journey
+
+1. Admin (4300): publish some products, check Delivery (areas, fees) and Settings (gift wrap fee, cut-off time).
+2. Shop (4200): search or browse, add gifts to the bag, check out with a delivery area, date and time.
+3. Mailpit: the confirmation email has the private order link.
+4. Admin → Orders: confirm, pack, add the rider, send out, mark delivered with the cash; print the packing slip.
+5. Shop → Track an order (number + phone or email), or the email link: the timeline follows each step.
+
+## Production
+
+One VPS with Docker Compose, Nginx and HTTPS: see [docs/DEPLOYMENT.md](docs/DEPLOYMENT.md).
+
 Uploaded images are saved in `backend/data/uploads` (gitignored; change with `MEDIA_FOLDER`).
 When the shop's server-side rendering runs somewhere other than next to the backend, set
 `API_ORIGIN` (for example `http://backend:8080`).
@@ -101,5 +116,5 @@ cd backend;  .\mvnw verify
 cd frontend; pnpm ng test shop --watch=false; pnpm ng test admin --watch=false
 ```
 
-The end-to-end backend tests (sign-in, catalogue and product administration) use Testcontainers and are skipped
+The end-to-end backend tests (sign-in, catalogue, products, checkout and fulfilment) use Testcontainers and are skipped
 when Docker is not available; they run in GitHub Actions and in Codespaces.

@@ -45,6 +45,13 @@ public class StockMovement {
     @Column(name = "actor_id", updatable = false)
     private UUID actorId;
 
+    /** Set for SALE and CANCEL_RETURN lines: the order (and its line) that moved the stock. */
+    @Column(name = "order_id", updatable = false)
+    private UUID orderId;
+
+    @Column(name = "order_item_id", updatable = false)
+    private UUID orderLineId;
+
     @Column(name = "created_at", nullable = false, updatable = false)
     private Instant createdAt;
 
@@ -59,6 +66,14 @@ public class StockMovement {
         this.stockAfter = stockAfter;
         this.reason = reason;
         this.actorId = actorId;
+    }
+
+    static StockMovement forOrder(UUID optionId, StockMovementType type, int quantity, int stockAfter, String reason,
+            UUID actorId, UUID orderId, UUID orderLineId) {
+        StockMovement movement = new StockMovement(optionId, type, quantity, stockAfter, reason, actorId);
+        movement.orderId = orderId;
+        movement.orderLineId = orderLineId;
+        return movement;
     }
 
     @PrePersist
@@ -88,6 +103,10 @@ public class StockMovement {
 
     public UUID getActorId() {
         return actorId;
+    }
+
+    public UUID getOrderId() {
+        return orderId;
     }
 
     public Instant getCreatedAt() {

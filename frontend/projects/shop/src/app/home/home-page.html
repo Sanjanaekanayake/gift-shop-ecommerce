@@ -1,31 +1,38 @@
+@let banner = hero();
 <section class="hero relative my-7 grid overflow-hidden rounded-[5px] md:grid-cols-[1.02fr_0.98fr]">
   <div class="relative z-10 self-center px-6 pb-4 pt-10 md:py-16 md:pl-[7%] md:pr-0">
-    <div class="text-[10px] font-bold uppercase tracking-[0.22em] text-[#95665b]">Thoughtful gifts · Beautiful chocolates</div>
+    <div class="shop-eyebrow">{{ banner.eyebrow }}</div>
     <h1 class="my-4 max-w-[520px] font-serif text-[46px] font-medium leading-[1.03] tracking-[-0.03em] text-cocoa md:text-[64px]">
-      Make someone <em class="font-normal text-[#a65e5e]">smile.</em>
+      {{ banner.title }}
+      @if (banner.highlight) {
+        <em class="font-normal text-[#a65e5e]">{{ banner.highlight }}</em>
+      }
     </h1>
-    <p class="mb-7 max-w-[390px] text-sm leading-7 text-[#6e5750]">
-      From little chocolate treats to beautifully wrapped surprises, find something lovely for every person and every
-      occasion.
-    </p>
-    <a
-      routerLink="/"
-      fragment="categories"
-      class="inline-flex items-center gap-4 rounded-[3px] bg-cocoa px-6 py-3.5 text-[11px] uppercase tracking-[0.1em] text-[#fff8ef] no-underline transition hover:bg-[#70463e]"
-    >
-      Explore the collection <span aria-hidden="true">→</span>
-    </a>
+    @if (banner.subtitle) {
+      <p class="mb-7 max-w-[390px] text-sm leading-7 text-[#6e5750]">{{ banner.subtitle }}</p>
+    }
+    @if (banner.buttonLabel) {
+      @if (isExternal(banner.link)) {
+        <a [href]="banner.link" class="shop-button" rel="noopener">{{ banner.buttonLabel }} <span aria-hidden="true">→</span></a>
+      } @else {
+        <a [routerLink]="banner.link ?? '/shop'" class="shop-button">{{ banner.buttonLabel }} <span aria-hidden="true">→</span></a>
+      }
+    }
   </div>
-  <div class="hero-art" role="img" aria-label="Illustration of a chocolate gift box">
-    <div class="gift-scene">
-      <div class="gift-box"></div>
-      <div class="ribbon"><span></span></div>
-      <div class="choc one"></div>
-      <div class="choc two"></div>
-      <div class="choc three"></div>
+  @if (banner.imageUrl) {
+    <img [src]="banner.imageUrl" alt="" width="800" height="560" class="h-full max-h-[440px] w-full object-cover" />
+  } @else {
+    <div class="hero-art" role="img" aria-label="Illustration of a chocolate gift box">
+      <div class="gift-scene">
+        <div class="gift-box"></div>
+        <div class="ribbon"><span></span></div>
+        <div class="choc one"></div>
+        <div class="choc two"></div>
+        <div class="choc three"></div>
+      </div>
+      <div class="hero-note">wrapped with love</div>
     </div>
-    <div class="hero-note">wrapped with love</div>
-  </div>
+  }
 </section>
 
 <section id="categories" class="mb-16 scroll-mt-32" aria-labelledby="categories-heading">
@@ -63,6 +70,39 @@
     </ul>
   }
 </section>
+
+@if (promos().length > 0) {
+  <section class="mb-16 grid gap-4 md:grid-cols-2" aria-label="Offers">
+    @for (promo of promos(); track $index) {
+      <div class="relative grid overflow-hidden rounded-[5px] bg-blush/40 sm:grid-cols-[1.2fr_1fr]">
+        <div class="self-center p-6">
+          @if (promo.eyebrow) {
+            <div class="shop-eyebrow">{{ promo.eyebrow }}</div>
+          }
+          <h2 class="mt-2 font-serif text-[28px] font-medium leading-tight text-cocoa">
+            {{ promo.title }}
+            @if (promo.highlight) {
+              <em class="font-normal text-[#a65e5e]">{{ promo.highlight }}</em>
+            }
+          </h2>
+          @if (promo.subtitle) {
+            <p class="mt-2 text-sm leading-6 text-[#6e5750]">{{ promo.subtitle }}</p>
+          }
+          @if (promo.buttonLabel) {
+            @if (isExternal(promo.link)) {
+              <a [href]="promo.link" rel="noopener" class="mt-4 inline-block text-xs uppercase tracking-[0.1em] text-cocoa">{{ promo.buttonLabel }} →</a>
+            } @else {
+              <a [routerLink]="promo.link ?? '/shop'" class="mt-4 inline-block text-xs uppercase tracking-[0.1em] text-cocoa">{{ promo.buttonLabel }} →</a>
+            }
+          }
+        </div>
+        @if (promo.imageUrl) {
+          <img [src]="promo.imageUrl" alt="" width="400" height="300" loading="lazy" class="h-full max-h-60 w-full object-cover" />
+        }
+      </div>
+    }
+  </section>
+}
 
 @if (featuredProducts().length > 0) {
   <section class="mb-16" aria-labelledby="featured-heading">

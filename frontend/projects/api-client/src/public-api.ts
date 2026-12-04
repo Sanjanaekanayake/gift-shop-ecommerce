@@ -5,3 +5,7 @@
 export * from './catalog/shop-catalogue';
 export * from './catalog/admin-catalogue';
 export * from './catalog/admin-products';
+export * from './ordering/shop-ordering';
+export * from './ordering/admin-orders';
+export * from './ordering/admin-delivery';
+export * from './content/admin-banners';

@@ -24,13 +24,13 @@ import { ProductCard } from './product-card';
       @if (list.totalPages > 1) {
         <nav class="mt-8 flex items-center justify-center gap-6 text-xs uppercase tracking-[0.1em]" aria-label="Pages">
           @if (list.page > 0) {
-            <a routerLink="." [queryParams]="{ page: list.page === 1 ? null : list.page }" class="text-cocoa no-underline hover:text-rose"
+            <a routerLink="." [queryParams]="{ page: list.page === 1 ? null : list.page }" queryParamsHandling="merge" class="text-cocoa no-underline hover:text-rose"
               >← Previous</a
             >
           }
           <span class="text-muted">Page {{ list.page + 1 }} of {{ list.totalPages }}</span>
           @if (hasNextPage()) {
-            <a routerLink="." [queryParams]="{ page: list.page + 2 }" class="text-cocoa no-underline hover:text-rose">Next →</a>
+            <a routerLink="." [queryParams]="{ page: list.page + 2 }" queryParamsHandling="merge" class="text-cocoa no-underline hover:text-rose">Next →</a>
           }
         </nav>
       }

@@ -1,1 +1,36 @@
 @import "../../ui/src/styles/theme.css";
+
+/* Shared look for the shop's forms and buttons (bag, checkout, tracking, search). */
+@layer components {
+  .shop-button {
+    @apply inline-flex items-center justify-center gap-3 rounded-[3px] bg-cocoa px-6 py-3.5 text-[11px] uppercase tracking-[0.1em] text-[#fff8ef] no-underline transition hover:bg-[#70463e] disabled:cursor-not-allowed disabled:opacity-60;
+  }
+
+  .shop-button-quiet {
+    @apply inline-flex items-center justify-center gap-2 rounded-[3px] border border-cocoa/30 bg-white px-4 py-2.5 text-[11px] uppercase tracking-[0.1em] text-cocoa no-underline transition hover:border-cocoa disabled:cursor-not-allowed disabled:opacity-60;
+  }
+
+  .shop-label {
+    @apply mb-1.5 block text-xs font-medium text-[#604a43];
+  }
+
+  .shop-input {
+    @apply block w-full rounded-[3px] border border-line bg-white px-3 py-2.5 text-sm text-cocoa outline-none transition placeholder:text-[#b3a49c] focus:border-cocoa focus:ring-1 focus:ring-cocoa/30;
+  }
+
+  .shop-input[aria-invalid="true"] {
+    @apply border-[#b55353];
+  }
+
+  .shop-field-error {
+    @apply mt-1 text-xs text-[#9a3c3c];
+  }
+
+  .shop-panel {
+    @apply rounded-[5px] border border-line bg-white p-5 sm:p-6;
+  }
+
+  .shop-eyebrow {
+    @apply text-[10px] font-bold uppercase tracking-[0.22em] text-[#95665b];
+  }
+}

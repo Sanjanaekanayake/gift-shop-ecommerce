@@ -17,9 +17,13 @@ export class AdminLayout {
   protected readonly signingOut = signal(false);
   protected readonly sections = [
     { path: '/', label: 'Dashboard' },
+    { path: '/orders', label: 'Orders' },
     { path: '/products', label: 'Products' },
     { path: '/categories', label: 'Categories' },
     { path: '/occasions', label: 'Occasions' },
+    { path: '/banners', label: 'Banners' },
+    { path: '/delivery', label: 'Delivery' },
+    { path: '/settings', label: 'Settings' },
   ];
 
   protected async signOut(): Promise<void> {

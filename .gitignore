@@ -31,3 +31,7 @@ infrastructure/local/logs/
 
 # Editor build output (VS Code Java extension)
 /build/
+
+# Production server data
+infrastructure/production/backups/
+infrastructure/production/certbot-www/

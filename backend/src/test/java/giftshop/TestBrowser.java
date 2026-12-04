@@ -45,6 +45,13 @@ public final class TestBrowser {
                 .POST(HttpRequest.BodyPublishers.ofString(json)));
     }
 
+    /** POST with one extra header, e.g. Idempotency-Key. */
+    public HttpResponse<String> post(String path, String json, String headerName, String headerValue)
+            throws IOException, InterruptedException {
+        return send(withCsrf(request(path)).header("Content-Type", "application/json").header(headerName, headerValue)
+                .POST(HttpRequest.BodyPublishers.ofString(json)));
+    }
+
     public HttpResponse<String> put(String path, String json) throws IOException, InterruptedException {
         return send(withCsrf(request(path)).header("Content-Type", "application/json")
                 .PUT(HttpRequest.BodyPublishers.ofString(json)));

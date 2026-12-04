@@ -1,0 +1,16 @@
+# Keep images small and free of local data and secrets.
+.git
+.idea
+.vscode
+.env
+**/.env
+docs/private
+backend/target
+backend/data
+frontend/node_modules
+frontend/dist
+frontend/.angular
+frontend/coverage
+infrastructure/local/data
+infrastructure/local/logs
+infrastructure/production/backups

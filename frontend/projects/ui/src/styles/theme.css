@@ -24,3 +24,8 @@ body {
   color: var(--color-cocoa);
   font-family: var(--font-sans);
 }
+
+/* Cormorant's default old-style figures make 1 and 0 look like I and O (order numbers, counts). */
+.font-serif {
+  font-variant-numeric: lining-nums;
+}

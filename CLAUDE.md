@@ -26,8 +26,10 @@ Personal project, hosted on a personal GitHub account.
   - `ui`: shared brand theme (`src/styles/theme.css`), catalogue icons and `formatRupees`, import as `@giftshop/ui`.
   - `api-client`: typed API calls and models, import as `@giftshop/api-client`. Hand-written for now
     (`pnpm api:generate` can replace it later).
-  - The shop renders every page on the server per request (`RenderMode.Server`); during rendering it
-    calls the backend at `API_ORIGIN` (default `http://localhost:8080`).
+  - The shop renders public pages on the server per request (`RenderMode.Server`); during rendering it
+    calls the backend at `API_ORIGIN` (default `http://localhost:8080`). Personal pages (`/bag`, `/checkout`,
+    `/order/:number`, `/track`) render in the browser only, and the bag (`BagStore`) loads after hydration.
+    `server.ts` sends `s-maxage=60` for public pages and `no-store` for personal ones.
 - Local: portable PostgreSQL and Mailpit, no Docker. CI: GitHub Actions (`.github/workflows/ci.yml`).
 
 ## Backend conventions
@@ -57,6 +59,26 @@ Personal project, hosted on a personal GitHub account.
 - Stock changes only through `StockLedger` (row lock + `inventory_transactions` line); the entity never
   writes `stock_on_hand`. Products that were ordered cannot be deleted (archive them instead).
 - The `dev` profile adds 8 sample draft products on start when there are none (`DevSampleProducts`).
+- Other modules reach products only through `giftshop.catalog.ProductShelf` (sellable products, take stock for an
+  order line, return stock of a cancelled line once). Shop search: `?q=` uses `products.search_vector` with prefix words.
+- Bag (`giftshop.cart`): guest bags only, recognised by the HttpOnly `aachis_bag` cookie (only its SHA-256 is stored);
+  `/api/v1/bag`, `/bag/items`. Checkout reads it through `Bags.contents` / `markOrdered`.
+- Delivery (`giftshop.delivery`): zones, blackout dates, windows MORNING/AFTERNOON/EVENING/ANYTIME, Colombo time
+  (`giftshop.common.time.ShopTime`), lead days + cut-off hour, optional limit per date and window
+  (`delivery_slot_bookings`, booked in the order transaction). `DeliveryPlanner` is the public API.
+- Settings (`giftshop.settings.StoreSettings`): gift-wrap fee, free-delivery threshold, cut-off hour, orders per
+  window (0 = no limit), checkout open; admin `/api/v1/admin/settings`.
+- Orders (`giftshop.orders`): `POST /api/v1/checkout/quote` (server total), `POST /api/v1/orders` with an
+  `Idempotency-Key` header (same key = same order), `GET /api/v1/orders/{number}?t=`, `POST /api/v1/orders/track`.
+  Order, payment (`payments`) and delivery (`deliveries`, entity `Parcel`) have separate statuses; all changes go
+  through `OrderFulfilment` and are written to `order_status_history`. Repeating a done action changes nothing.
+  The private order link token is an HMAC of the order id (`ORDER_TRACKING_SECRET`); only its hash is stored.
+- Notifications (`giftshop.notification`): `@ApplicationModuleListener`s on `OrderPlaced` / `OrderProgressed` send
+  emails after commit; events are stored in `event_publication` (outbox) and retried every 5 minutes.
+- Content (`giftshop.content`): home page banners (HERO / PROMO), `/api/v1/banners`, admin `/api/v1/admin/banners`.
+- Public endpoints that can be abused use `giftshop.common.web.RequestRateLimiter` (429 + Retry-After).
+- Images go to Cloudflare R2 when `R2_BUCKET` is set (`R2ImageStorage`), otherwise the local folder.
+- Production: `infrastructure/production/compose.yml` (see `docs/DEPLOYMENT.md`), profile `prod`.
 - Errors: throw `NotFoundException` / `ConflictException` / `InvalidRequestException` / `InvalidFieldException`
   (`giftshop.common.web`); `ApiExceptionHandler` turns them into problem responses whose `detail` is shown to
   the user as-is, with per-field messages under `errors`.

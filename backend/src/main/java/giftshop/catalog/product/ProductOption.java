@@ -120,6 +120,18 @@ public class ProductOption {
         return id;
     }
 
+    public Product getProduct() {
+        return product;
+    }
+
+    public String getName() {
+        return name;
+    }
+
+    public boolean isActive() {
+        return active;
+    }
+
     public String getSku() {
         return sku;
     }

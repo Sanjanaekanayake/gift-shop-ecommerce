@@ -39,6 +39,7 @@ describe('ProductPage', () => {
         occasions: [{ slug: 'birthday', name: 'Birthday' }],
       }),
     );
+    http.match('/api/v1/products/assorted-praline-box/related').forEach((request) => request.flush([]));
     await fixture.whenStable();
     const page = fixture.nativeElement as HTMLElement;
 
@@ -52,13 +53,53 @@ describe('ProductPage', () => {
     const mainPicture = () => page.querySelector('section[aria-label="Pictures"] > div img')!.getAttribute('src');
     expect(mainPicture()).toBe('/api/v1/media/products/one.jpg');
     (page.querySelector('button[aria-label="Show picture 2"]') as HTMLButtonElement).click();
+    http.match('/api/v1/products/assorted-praline-box/related').forEach((request) => request.flush([]));
     await fixture.whenStable();
     expect(mainPicture()).toBe('/api/v1/media/products/two.jpg');
   });
 
+  it('adds the chosen quantity to the bag', async () => {
+    const fixture = TestBed.createComponent(ProductPage);
+    http.expectOne('/api/v1/products/assorted-praline-box').flush(shopProduct('assorted-praline-box', 'Assorted Praline Box'));
+    http.expectOne('/api/v1/products/assorted-praline-box/related').flush([]);
+    await fixture.whenStable();
+    const page = fixture.nativeElement as HTMLElement;
+
+    const quantity = page.querySelector('select[aria-label="Quantity"]') as HTMLSelectElement;
+    quantity.value = '2';
+    quantity.dispatchEvent(new Event('change'));
+    addToBagButton(page).click();
+
+    const add = http.expectOne('/api/v1/bag/items');
+    expect(add.request.body).toEqual({ productSlug: 'assorted-praline-box', quantity: 2 });
+    add.flush({ items: [], itemCount: 2, subtotal: 4900, readyForCheckout: true });
+    await fixture.whenStable();
+
+    expect(page.textContent).toContain('Added to your bag');
+  });
+
+  it('shows the reason when the gift cannot be added', async () => {
+    const fixture = TestBed.createComponent(ProductPage);
+    http.expectOne('/api/v1/products/assorted-praline-box').flush(shopProduct('assorted-praline-box', 'Assorted Praline Box'));
+    http.expectOne('/api/v1/products/assorted-praline-box/related').flush([]);
+    await fixture.whenStable();
+    const page = fixture.nativeElement as HTMLElement;
+
+    addToBagButton(page).click();
+    http.expectOne('/api/v1/bag/items').flush({ detail: 'Only 1 of Assorted Praline Box left.' }, { status: 409, statusText: 'Conflict' });
+    await fixture.whenStable();
+
+    expect(page.querySelector('[role="alert"]')!.textContent).toContain('Only 1 of Assorted Praline Box left.');
+  });
+
+  function addToBagButton(page: HTMLElement): HTMLButtonElement {
+    return Array.from(page.querySelectorAll('button')).find((button) => button.textContent!.includes('Add to bag'))!;
+  }
+
   it('answers 404 for a product that is not in the shop', async () => {
     const fixture = TestBed.createComponent(ProductPage);
     http.expectOne('/api/v1/products/assorted-praline-box').flush(null, { status: 404, statusText: 'Not Found' });
+    http.match('/api/v1/products/assorted-praline-box/related').forEach((request) => request.flush([]));
     await fixture.whenStable();
 
     expect((fixture.nativeElement as HTMLElement).textContent).toContain("We couldn't find that gift");

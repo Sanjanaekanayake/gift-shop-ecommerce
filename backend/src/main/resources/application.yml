@@ -24,6 +24,7 @@ spring:
         schema-initialization:
           enabled: false          # table comes from V2
       republish-outstanding-events-on-restart: true
+      completion-mode: delete       # sent emails leave the outbox table; failed ones stay for retry
   threads:
     virtual:
       enabled: true
@@ -37,6 +38,7 @@ spring:
 
 server:
   port: 8080
+  forward-headers-strategy: ${FORWARD_HEADERS_STRATEGY:none}   # "native" behind Nginx, so rate limits see the client's address
   tomcat:
     max-swallow-size: 10MB               # an over-large upload gets a 413 answer instead of a dropped connection
   servlet:
@@ -73,3 +75,15 @@ giftshop:
     max-upload-bytes: 5242880                    # 5 MB
     max-source-pixels-side: 6000                 # larger pictures are refused before decoding
     max-stored-pixels-side: 1600                 # stored copies are scaled down to this
+    r2:                                          # Cloudflare R2 for production pictures; empty bucket = local folder
+      bucket: ${R2_BUCKET:}
+      endpoint: ${R2_ENDPOINT:}                  # https://<account id>.r2.cloudflarestorage.com
+      access-key-id: ${R2_ACCESS_KEY_ID:}
+      secret-access-key: ${R2_SECRET_ACCESS_KEY:}
+  orders:
+    # Signs the private order links in emails. Production must set its own (at least 32 characters).
+    tracking-secret: ${ORDER_TRACKING_SECRET:dev-only-tracking-secret-not-for-production}
+  notifications:
+    from: ${MAIL_FROM:Aachi's <orders@aachis.local>}
+    shop-url: ${SHOP_URL:http://localhost:4200}  # links in emails
+    shop-inbox: ${SHOP_INBOX:}                   # gets a "new order" email; empty = none

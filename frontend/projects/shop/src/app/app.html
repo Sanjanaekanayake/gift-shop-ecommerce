@@ -3,11 +3,38 @@
 </div>
 
 <header class="sticky top-0 z-20 border-b border-cocoa/10 bg-cream">
-  <div class="mx-auto flex max-w-[1200px] items-center justify-between gap-6 px-4 py-4 sm:px-6">
+  <div class="mx-auto flex max-w-[1200px] items-center justify-between gap-4 px-4 py-4 sm:px-6">
     <a routerLink="/" class="font-serif text-[28px] font-bold leading-none tracking-wide text-cocoa no-underline">
       Aachi<span class="text-rose">'s</span>
     </a>
-    <p class="hidden text-xs text-muted md:block">Chocolates, gifts &amp; little joys</p>
+
+    <form role="search" class="hidden max-w-sm flex-1 md:block" (submit)="search($event, searchBox.value)">
+      <label for="header-search" class="sr-only">Search gifts</label>
+      <input
+        #searchBox
+        id="header-search"
+        type="search"
+        name="q"
+        placeholder="Search chocolates, teddies, hampers…"
+        autocomplete="off"
+        class="w-full rounded-full border border-cocoa/15 bg-paper px-4 py-2 text-sm outline-none focus:border-cocoa"
+      />
+    </form>
+
+    <div class="flex items-center gap-4">
+      <a routerLink="/shop" class="text-xs text-[#604a43] no-underline hover:text-rose md:hidden">Search</a>
+      <a
+        routerLink="/bag"
+        class="relative flex items-center gap-2 text-xs uppercase tracking-[0.1em] text-cocoa no-underline hover:text-rose"
+        [attr.aria-label]="bagCount() > 0 ? 'Bag, ' + bagCount() + ' items' : 'Bag'"
+      >
+        <span class="text-lg" aria-hidden="true">👜</span>
+        <span class="hidden sm:inline">Bag</span>
+        @if (bagCount() > 0) {
+          <span class="grid min-w-5 place-items-center rounded-full bg-rose px-1.5 text-[10px] font-semibold text-white">{{ bagCount() }}</span>
+        }
+      </a>
+    </div>
   </div>
 
   @if (menuCategories().length > 0) {
@@ -15,7 +42,7 @@
       class="mx-auto flex max-w-[1200px] gap-7 overflow-x-auto whitespace-nowrap px-4 pb-3.5 text-xs text-[#604a43] sm:justify-center sm:px-6"
       aria-label="Shop categories"
     >
-      <a routerLink="/" fragment="categories" class="no-underline hover:text-rose">Shop all</a>
+      <a routerLink="/shop" routerLinkActive="!text-rose" ariaCurrentWhenActive="page" class="no-underline hover:text-rose">Shop all</a>
       @for (category of menuCategories(); track category.slug) {
         <a
           [routerLink]="['/category', category.slug]"
@@ -34,7 +61,7 @@
 </main>
 
 <footer class="mt-16 bg-[#f3eae1] px-4 pb-5 pt-9 sm:px-6">
-  <div class="mx-auto grid max-w-[1200px] gap-8 sm:grid-cols-[1.5fr_1fr]">
+  <div class="mx-auto grid max-w-[1200px] gap-8 sm:grid-cols-[1.5fr_1fr_1fr]">
     <div>
       <div class="font-serif text-2xl font-bold text-cocoa">Aachi<span class="text-rose">'s</span></div>
       <p class="mt-2 text-xs leading-6 text-[#79675f]">
@@ -44,6 +71,13 @@
     <div>
       <h2 class="font-serif text-lg font-semibold text-cocoa">Delivery</h2>
       <p class="mt-2 text-xs leading-6 text-[#79675f]">Within Colombo.<br />Pay with cash when your gift arrives.</p>
+    </div>
+    <div>
+      <h2 class="font-serif text-lg font-semibold text-cocoa">Your order</h2>
+      <p class="mt-2 text-xs leading-6 text-[#79675f]">
+        <a routerLink="/track" class="text-cocoa hover:text-rose">Track an order</a><br />
+        <a routerLink="/bag" class="text-cocoa hover:text-rose">Your bag</a>
+      </p>
     </div>
   </div>
   <div class="mx-auto mt-8 max-w-[1200px] border-t border-[#dfd0c4] pt-4 text-[10px] text-[#8b7b73]">

@@ -34,6 +34,7 @@ describe('HomePage', () => {
     ]);
     answerFeaturedProducts(shopProductList([]));
     http.expectOne('/api/v1/occasions').flush([{ slug: 'birthday', name: 'Birthday', icon: 'CAKE' }]);
+    http.expectOne('/api/v1/banners').flush([]);
     await fixture.whenStable();
     const page = fixture.nativeElement as HTMLElement;
 
@@ -51,6 +52,7 @@ describe('HomePage', () => {
     http.expectOne('/api/v1/categories').flush([]);
     answerFeaturedProducts(shopProductList([shopProductCard('assorted-praline-box', 'Assorted Praline Box')]));
     http.expectOne('/api/v1/occasions').flush([]);
+    http.expectOne('/api/v1/banners').flush([]);
     await fixture.whenStable();
     const page = fixture.nativeElement as HTMLElement;
 
@@ -58,11 +60,37 @@ describe('HomePage', () => {
     expect(page.querySelector('a[href="/product/assorted-praline-box"]')!.textContent).toContain('Rs. 2,450.00');
   });
 
+  it('shows the hero banner chosen in the admin instead of the built-in welcome', async () => {
+    const fixture = TestBed.createComponent(HomePage);
+    http.expectOne('/api/v1/categories').flush([]);
+    answerFeaturedProducts(shopProductList([]));
+    http.expectOne('/api/v1/occasions').flush([]);
+    http.expectOne('/api/v1/banners').flush([
+      {
+        placement: 'HERO',
+        eyebrow: 'Christmas gifts',
+        title: 'Wrap up some',
+        highlight: 'joy.',
+        subtitle: null,
+        buttonLabel: 'Shop hampers',
+        link: '/category/gift-hampers',
+        imageUrl: null,
+      },
+    ]);
+    await fixture.whenStable();
+    const page = fixture.nativeElement as HTMLElement;
+
+    expect(page.querySelector('h1')!.textContent).toContain('Wrap up some');
+    expect(page.querySelector('h1 em')!.textContent).toBe('joy.');
+    expect(page.querySelector('a[href="/category/gift-hampers"]')!.textContent).toContain('Shop hampers');
+  });
+
   it('says so politely when the catalogue cannot be reached', async () => {
     const fixture = TestBed.createComponent(HomePage);
     http.expectOne('/api/v1/categories').flush(null, { status: 503, statusText: 'Unavailable' });
     answerFeaturedProducts(null, 503);
     http.expectOne('/api/v1/occasions').flush([]);
+    http.expectOne('/api/v1/banners').flush([]);
     await fixture.whenStable();
 
     expect((fixture.nativeElement as HTMLElement).textContent).toContain('taking a little break');

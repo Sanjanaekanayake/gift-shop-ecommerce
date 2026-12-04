@@ -13,6 +13,15 @@ Exact versions used by the project. Update this file whenever one changes.
 | PostgreSQL | 16.16 | Portable zip locally; `postgres:16-alpine` in Testcontainers |
 | Mailpit | 1.34.0 | Portable binary locally (SMTP 1025, web UI 8025) |
 
+## Production images (Docker, see DEPLOYMENT.md)
+
+| Image | Tag |
+|---|---|
+| Backend build / run | `eclipse-temurin:25-jdk` / `eclipse-temurin:25-jre` |
+| Frontend build, shop server | `node:24-alpine` |
+| Web (Nginx + admin) | `nginx:1.28-alpine` |
+| Database and backups | `postgres:16-alpine` |
+
 ## Backend
 
 | Library | Version |
@@ -20,6 +29,7 @@ Exact versions used by the project. Update this file whenever one changes.
 | Spring Boot | 4.2.0 |
 | Spring Modulith | 2.2.0 |
 | springdoc-openapi | 3.2.1 |
+| AWS SDK for Java (S3 client, for Cloudflare R2) | 2.59.2 (URL-connection HTTP client only) |
 | Flyway | managed by Spring Boot |
 | Testcontainers | managed by Spring Boot |
 

@@ -7,6 +7,7 @@ import org.springframework.stereotype.Component;
 import org.springframework.transaction.annotation.Propagation;
 import org.springframework.transaction.annotation.Transactional;
 
+import java.util.Optional;
 import java.util.UUID;
 
 /**
@@ -55,11 +56,62 @@ class StockLedger {
         if (after < 0) {
             throw new ConflictException("Only " + current + " in stock, so " + amount + " cannot be removed.");
         }
+        writeStock(optionId, after);
+        return movements.save(new StockMovement(optionId, type, change, after, reason, actorId));
+    }
+
+    /**
+     * Takes stock for an order line. Locks the option's row, then takes the stock only while the
+     * product is in the shop and enough is left; the database check (stock_on_hand >= 0) is the last guard.
+     *
+     * @return empty when taken; otherwise how many could have been sold (0 when not in the shop)
+     */
+    @Transactional(propagation = Propagation.MANDATORY)
+    Optional<Integer> takeForOrder(UUID optionId, int quantity, UUID orderId, UUID orderLineId) {
+        Object[] row = (Object[]) entityManager.createNativeQuery("""
+                        select v.stock_on_hand, p.status, v.active from product_variants v
+                        join products p on p.id = v.product_id
+                        where v.id = :id for update of v
+                        """)
+                .setParameter("id", optionId)
+                .getResultStream().findFirst().orElse(null);
+        if (row == null) {
+            return Optional.of(0);
+        }
+        int current = ((Number) row[0]).intValue();
+        boolean sellable = ProductStatus.ACTIVE.name().equals(row[1]) && Boolean.TRUE.equals(row[2]);
+        if (!sellable) {
+            return Optional.of(0);
+        }
+        if (current < quantity) {
+            return Optional.of(current);
+        }
+        int after = current - quantity;
+        writeStock(optionId, after);
+        movements.save(StockMovement.forOrder(optionId, StockMovementType.SALE, -quantity, after, null, null, orderId,
+                orderLineId));
+        return Optional.empty();
+    }
+
+    /** Puts back the stock of a cancelled order line, once: a repeated call finds the earlier return and does nothing. */
+    @Transactional(propagation = Propagation.MANDATORY)
+    void returnFromCancelledOrder(UUID optionId, int quantity, UUID orderId, UUID orderLineId, UUID actorId) {
+        int current = lockAndReadStock(optionId);
+        if (movements.existsByOrderLineIdAndType(orderLineId, StockMovementType.CANCEL_RETURN)
+                || !movements.existsByOrderLineIdAndType(orderLineId, StockMovementType.SALE)) {
+            return;
+        }
+        int after = current + quantity;
+        writeStock(optionId, after);
+        movements.save(StockMovement.forOrder(optionId, StockMovementType.CANCEL_RETURN, quantity, after,
+                "Order cancelled", actorId, orderId, orderLineId));
+    }
+
+    private void writeStock(UUID optionId, int stock) {
         entityManager.createNativeQuery("update product_variants set stock_on_hand = :stock, updated_at = now() where id = :id")
-                .setParameter("stock", after)
+                .setParameter("stock", stock)
                 .setParameter("id", optionId)
                 .executeUpdate();
-        return movements.save(new StockMovement(optionId, type, change, after, reason, actorId));
     }
 
     /** The current count, read with a row lock that is held until the transaction ends. */

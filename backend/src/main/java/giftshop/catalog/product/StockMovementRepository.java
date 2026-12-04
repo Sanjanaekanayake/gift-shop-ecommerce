@@ -15,4 +15,6 @@ interface StockMovementRepository extends JpaRepository<StockMovement, UUID> {
     @Modifying
     @Query("delete from StockMovement m where m.optionId = :optionId")
     void deleteByOptionId(UUID optionId);
+
+    boolean existsByOrderLineIdAndType(UUID orderLineId, StockMovementType type);
 }

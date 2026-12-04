@@ -3,9 +3,14 @@ import { Component, RESPONSE_INIT, computed, effect, inject, signal } from '@ang
 import { toSignal } from '@angular/core/rxjs-interop';
 import { Meta, Title } from '@angular/platform-browser';
 import { ActivatedRoute, RouterLink } from '@angular/router';
-import { ShopCatalogueApi, ShopProduct } from '@giftshop/api-client';
+import { ShopCatalogueApi, ShopProduct, ShopProductCard } from '@giftshop/api-client';
 import { catalogIconSymbol, formatRupees } from '@giftshop/ui';
 import { catchError, map, of, switchMap, tap } from 'rxjs';
+import { BagStore } from '../bag/bag-store';
+import { ProductCard } from './product-card';
+
+/** Most the quantity list offers; the bag allows changing it later. */
+const MAX_QUANTITY_CHOICE = 10;
 
 type ProductLookup =
   | { state: 'loading' }
@@ -16,7 +21,7 @@ type ProductLookup =
 /** /product/:slug — pictures, price, stock, description and where the product belongs. */
 @Component({
   selector: 'shop-product-page',
-  imports: [RouterLink],
+  imports: [RouterLink, ProductCard],
   template: `
     @switch (lookup().state) {
       @case ('found') {
@@ -96,13 +101,36 @@ type ProductLookup =
               <p class="mt-5 text-[15px] leading-7 text-[#6e5750]">{{ product.shortDescription }}</p>
             }
 
-            <button
-              type="button"
-              disabled
-              class="mt-6 w-full cursor-not-allowed rounded-[3px] bg-cocoa/60 px-6 py-3.5 text-[11px] uppercase tracking-[0.1em] text-[#fff8ef] sm:w-auto"
-            >
-              Ordering opens soon
-            </button>
+            @if (product.inStock) {
+              <div class="mt-6 flex flex-wrap items-end gap-3">
+                <label class="text-xs text-muted">
+                  Quantity
+                  <select
+                    class="shop-input mt-1 !w-20"
+
+                    (change)="quantity.set(+$any($event.target).value)"
+                    aria-label="Quantity"
+                  >
+                    @for (choice of quantityChoices(); track choice) {
+                      <option [value]="choice" [selected]="choice === quantity()">{{ choice }}</option>
+                    }
+                  </select>
+                </label>
+                <button type="button" class="shop-button" (click)="addToBag(product.slug)" [disabled]="adding()">
+                  {{ adding() ? 'Adding…' : 'Add to bag' }}
+                </button>
+              </div>
+              @if (added()) {
+                <p class="mt-3 text-sm text-[#4f7a4f]" role="status">
+                  Added to your bag. <a routerLink="/bag" class="text-cocoa hover:text-rose">View bag and check out →</a>
+                </p>
+              }
+              @if (addProblem(); as problem) {
+                <p class="mt-3 text-sm text-[#8a3a3a]" role="alert">{{ problem }}</p>
+              }
+            } @else {
+              <button type="button" disabled class="shop-button mt-6 w-full sm:w-auto">Sold out for now</button>
+            }
 
             <ul class="mt-6 grid gap-1.5 border-t border-line pt-5 text-sm text-[#6e5750]">
               <li>Delivered within Colombo · Pay with cash on delivery</li>
@@ -135,6 +163,18 @@ type ProductLookup =
             }
           </section>
         </div>
+
+        @if (related().length > 0) {
+          <section class="mt-16" aria-labelledby="related-heading">
+            <div class="shop-eyebrow">More to love</div>
+            <h2 id="related-heading" class="mt-2 font-serif text-[28px] font-medium text-cocoa">You may also like</h2>
+            <ul class="mt-5 grid grid-cols-2 gap-3 md:grid-cols-4 md:gap-5">
+              @for (other of related(); track other.slug) {
+                <li class="min-w-0"><shop-product-card [product]="other" /></li>
+              }
+            </ul>
+          </section>
+        }
       }
       @case ('not-found') {
         <div class="py-20 text-center">
@@ -161,10 +201,20 @@ export class ProductPage {
   protected readonly iconSymbol = catalogIconSymbol;
   protected readonly rupees = formatRupees;
   protected readonly selectedPosition = signal(0);
+  private readonly bag = inject(BagStore);
+  protected readonly quantity = signal(1);
+  protected readonly adding = signal(false);
+  protected readonly added = signal(false);
+  protected readonly addProblem = signal<string | null>(null);
 
   protected readonly lookup = toSignal(
     inject(ActivatedRoute).paramMap.pipe(
-      tap(() => this.selectedPosition.set(0)),
+      tap(() => {
+        this.selectedPosition.set(0);
+        this.quantity.set(1);
+        this.added.set(false);
+        this.addProblem.set(null);
+      }),
       switchMap((params) =>
         this.api.product(params.get('slug') ?? '').pipe(
           map((product): ProductLookup => ({ state: 'found', product })),
@@ -185,6 +235,33 @@ export class ProductPage {
   });
 
   protected readonly selectedImage = computed(() => this.found()?.imageUrls[this.selectedPosition()] ?? null);
+
+  protected readonly related = toSignal(
+    inject(ActivatedRoute).paramMap.pipe(
+      switchMap((params) => this.api.related(params.get('slug') ?? '').pipe(catchError(() => of([] as ShopProductCard[])))),
+    ),
+    { initialValue: [] as ShopProductCard[] },
+  );
+
+  /** 1 to 10, or fewer when only a few are left. */
+  protected readonly quantityChoices = computed(() => {
+    const most = Math.min(MAX_QUANTITY_CHOICE, this.found()?.fewLeft ?? MAX_QUANTITY_CHOICE);
+    return Array.from({ length: most }, (_, index) => index + 1);
+  });
+
+  protected async addToBag(slug: string): Promise<void> {
+    this.adding.set(true);
+    this.added.set(false);
+    this.addProblem.set(null);
+    try {
+      await this.bag.add(slug, this.quantity());
+      this.added.set(true);
+    } catch (error) {
+      this.addProblem.set((error as Error).message);
+    } finally {
+      this.adding.set(false);
+    }
+  }
 
   constructor() {
     effect(() => {

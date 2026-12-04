@@ -1,0 +1,30 @@
+# Production (docker compose on the VPS, behind Nginx). Secrets come from environment variables;
+# see infrastructure/production/.env.example. Start with SPRING_PROFILES_ACTIVE=prod.
+server:
+  forward-headers-strategy: native        # trust X-Forwarded-For/Proto from Nginx (same machine, private network)
+  servlet:
+    session:
+      cookie:
+        secure: true
+
+spring:
+  mail:
+    host: ${MAIL_HOST}
+    port: ${MAIL_PORT:587}
+    username: ${MAIL_USERNAME:}
+    password: ${MAIL_PASSWORD:}
+    properties:
+      mail.smtp.auth: ${MAIL_SMTP_AUTH:true}
+      mail.smtp.starttls.enable: ${MAIL_STARTTLS:true}
+      mail.smtp.connectiontimeout: 10000
+      mail.smtp.timeout: 10000
+
+giftshop:
+  orders:
+    tracking-secret: ${ORDER_TRACKING_SECRET}   # required: no default in production
+
+springdoc:
+  api-docs:
+    enabled: false
+  swagger-ui:
+    enabled: false

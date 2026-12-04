@@ -75,3 +75,34 @@ jobs:
 
       - name: Test admin
         run: pnpm ng test admin --watch=false
+
+  images:
+    name: Production images (Docker)
+    runs-on: ubuntu-latest
+    needs: [backend, frontend]
+    steps:
+      - uses: actions/checkout@v5
+
+      - name: Check the compose file
+        working-directory: infrastructure/production
+        run: cp .env.example .env && sed -i 's/^DB_PASSWORD=$/DB_PASSWORD=ci/; s/^ORDER_TRACKING_SECRET=$/ORDER_TRACKING_SECRET=ci/; s/^MAIL_HOST=$/MAIL_HOST=ci/' .env && docker compose config --quiet
+
+      - name: Build backend image
+        run: docker build -f backend/Dockerfile -t aachis-backend:ci .
+
+      - name: Build shop image
+        run: docker build -f frontend/Dockerfile --target shop -t aachis-shop:ci .
+
+      - name: Build web image (Nginx + admin)
+        run: docker build -f frontend/Dockerfile --target web -t aachis-web:ci .
+
+      - name: Check the Nginx configuration
+        run: |
+          docker network create ci-net
+          docker run -d --name backend --network ci-net --network-alias backend nginx:1.28-alpine
+          docker run -d --name shop --network ci-net --network-alias shop nginx:1.28-alpine
+          mkdir -p certs/live/aachis.example
+          openssl req -x509 -newkey rsa:2048 -nodes -days 1 -subj "/CN=aachis.example" \
+            -keyout certs/live/aachis.example/privkey.pem -out certs/live/aachis.example/fullchain.pem
+          docker run --rm --network ci-net -e SHOP_DOMAIN=aachis.example -v "$PWD/certs:/etc/letsencrypt:ro" \
+            aachis-web:ci sh -c '/docker-entrypoint.sh nginx -t'

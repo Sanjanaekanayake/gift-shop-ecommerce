@@ -2,7 +2,6 @@ package giftshop.media;
 
 import org.springframework.core.io.FileSystemResource;
 import org.springframework.core.io.Resource;
-import org.springframework.stereotype.Component;
 
 import java.io.IOException;
 import java.io.UncheckedIOException;
@@ -12,7 +11,6 @@ import java.nio.file.StandardCopyOption;
 import java.util.Optional;
 
 /** Keeps images as files under {@code giftshop.media.local-folder}. */
-@Component
 class LocalFolderImageStorage implements ImageStorage {
 
     private final Path root;

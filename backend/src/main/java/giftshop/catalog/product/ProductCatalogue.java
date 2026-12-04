@@ -24,6 +24,8 @@ import static giftshop.catalog.product.ProductRepository.ShopFilters.featured;
 import static giftshop.catalog.product.ProductRepository.ShopFilters.forOccasion;
 import static giftshop.catalog.product.ProductRepository.ShopFilters.inCategory;
 import static giftshop.catalog.product.ProductRepository.ShopFilters.inTheShop;
+import static giftshop.catalog.product.ProductRepository.ShopFilters.pricedBetween;
+import static giftshop.catalog.product.ProductRepository.ShopFilters.withIdIn;
 
 /** What shoppers see of products: lists for category, occasion and home pages, and the product page. */
 @Service
@@ -43,30 +45,105 @@ class ProductCatalogue {
         this.occasions = occasions;
     }
 
-    /** Products in the shop, optionally only those of a visible category or occasion, or only featured ones. */
-    ProductListResponse list(String categorySlug, String occasionSlug, boolean featuredOnly, int page, int size) {
-        PageRequest pageRequest = PageRequest.of(Math.max(page, 0), Math.clamp(size, 1, MAX_PAGE_SIZE), SHOP_ORDER);
+    /** How a list is ordered; "featured" first is the default. */
+    enum SortOrder {
+        FEATURED(SHOP_ORDER),
+        NEWEST(Sort.by(Sort.Order.desc("createdAt"), Sort.Order.asc("name"))),
+        PRICE_LOW(Sort.by(Sort.Order.asc("options.price"), Sort.Order.asc("name"))),
+        PRICE_HIGH(Sort.by(Sort.Order.desc("options.price"), Sort.Order.asc("name")));
+
+        private final Sort sort;
+
+        SortOrder(Sort sort) {
+            this.sort = sort;
+        }
+
+        /** "price-low" → PRICE_LOW; anything unknown is the default order. */
+        static SortOrder fromParameter(String parameter) {
+            if (parameter == null) {
+                return FEATURED;
+            }
+            for (SortOrder order : values()) {
+                if (order.name().replace('_', '-').equalsIgnoreCase(parameter.trim())) {
+                    return order;
+                }
+            }
+            return FEATURED;
+        }
+    }
+
+    /** What a shopper filters on. Every part is optional. */
+    record ShopQuery(String category, String occasion, boolean featuredOnly, String search, BigDecimal minPrice,
+            BigDecimal maxPrice, SortOrder order, int page, int size) {
+    }
+
+    /** At most this many search words are used. */
+    static final int MAX_SEARCH_WORDS = 6;
+
+    /** Products in the shop, optionally narrowed by category, occasion, featured, search words and price. */
+    ProductListResponse list(ShopQuery query) {
+        PageRequest pageRequest = PageRequest.of(Math.max(query.page(), 0), Math.clamp(query.size(), 1, MAX_PAGE_SIZE),
+                query.order() == null ? SHOP_ORDER : query.order().sort);
         List<Specification<Product>> filters = new ArrayList<>(List.of(inTheShop()));
-        if (categorySlug != null && !categorySlug.isBlank()) {
-            Optional<Category> category = categories.findVisible(categorySlug);
+        if (query.category() != null && !query.category().isBlank()) {
+            Optional<Category> category = categories.findVisible(query.category());
             if (category.isEmpty()) {
                 return ProductListResponse.empty(pageRequest);
             }
             filters.add(inCategory(category.get().getId()));
         }
-        if (occasionSlug != null && !occasionSlug.isBlank()) {
-            Optional<Occasion> occasion = occasions.findVisible(occasionSlug);
+        if (query.occasion() != null && !query.occasion().isBlank()) {
+            Optional<Occasion> occasion = occasions.findVisible(query.occasion());
             if (occasion.isEmpty()) {
                 return ProductListResponse.empty(pageRequest);
             }
             filters.add(forOccasion(occasion.get().getId()));
         }
-        if (featuredOnly) {
+        if (query.featuredOnly()) {
             filters.add(featured());
+        }
+        String searchQuery = toSearchQuery(query.search());
+        if (searchQuery != null) {
+            filters.add(withIdIn(products.findIdsMatching(searchQuery)));
+        }
+        if (query.minPrice() != null || query.maxPrice() != null) {
+            filters.add(pricedBetween(query.minPrice(), query.maxPrice()));
         }
         Page<Product> found = products.findAll(Specification.allOf(filters), pageRequest);
         List<Category> visibleCategories = visibleCategoriesInShopOrder();
         return ProductListResponse.of(found, product -> ProductCardResponse.from(product, mainCategory(product, visibleCategories)));
+    }
+
+    /** Up to 4 other products in the shop from the product's main category, featured ones first. */
+    List<ProductCardResponse> related(String slug) {
+        Product product = products.findBySlugAndStatus(slug, ProductStatus.ACTIVE)
+                .orElseThrow(() -> new NotFoundException("Product not found."));
+        List<Category> visibleCategories = visibleCategoriesInShopOrder();
+        Category category = mainCategory(product, visibleCategories);
+        if (category == null) {
+            return List.of();
+        }
+        Specification<Product> others = Specification.allOf(inTheShop(), inCategory(category.getId()),
+                (root, query, builder) -> builder.notEqual(root.get("id"), product.getId()));
+        return products.findAll(others, PageRequest.of(0, 4, SHOP_ORDER)).stream()
+                .map(other -> ProductCardResponse.from(other, mainCategory(other, visibleCategories)))
+                .toList();
+    }
+
+    /**
+     * Turns what a shopper typed into a PostgreSQL prefix search, e.g. "dark choc" → "dark:* & choc:*",
+     * keeping only letters and digits so nothing they type can break the query. Null when nothing is left.
+     */
+    static String toSearchQuery(String typed) {
+        if (typed == null) {
+            return null;
+        }
+        List<String> words = java.util.Arrays.stream(typed.toLowerCase(java.util.Locale.ROOT).split("[^\\p{L}\\p{N}]+"))
+                .filter(word -> !word.isBlank())
+                .limit(MAX_SEARCH_WORDS)
+                .map(word -> word + ":*")
+                .toList();
+        return words.isEmpty() ? null : String.join(" & ", words);
     }
 
     ProductDetailResponse get(String slug) {

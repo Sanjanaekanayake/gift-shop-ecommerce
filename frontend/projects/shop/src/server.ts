@@ -10,6 +10,9 @@ import { join } from 'node:path';
 const browserDistFolder = join(import.meta.dirname, '../browser');
 
 const app = express();
+
+/** Pages with a shopper's own data (rendered in the browser); never cached by a CDN. */
+const PERSONAL_PAGES = /^\/(bag|checkout|order|track)(\/|$)/;
 const angularApp = new AngularNodeAppEngine();
 
 /**
@@ -36,7 +39,16 @@ app.use(
 app.use((req, res, next) => {
   angularApp
     .handle(req)
-    .then((response) => (response ? writeResponseToNodeResponse(response, res) : next()))
+    .then((response) => {
+      if (!response) {
+        return next();
+      }
+      // Public pages are the same for everyone, so a CDN (Cloudflare) may keep them for a minute;
+      // admin changes show within a minute. Personal pages and errors are never shared.
+      const shared = response.status === 200 && !PERSONAL_PAGES.test(req.path);
+      response.headers.set('Cache-Control', shared ? 'public, max-age=0, s-maxage=60, stale-while-revalidate=300' : 'no-store');
+      return writeResponseToNodeResponse(response, res);
+    })
     .catch(next);
 });
 
