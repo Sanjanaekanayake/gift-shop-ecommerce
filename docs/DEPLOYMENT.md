@@ -9,7 +9,8 @@ Production runs on one Linux VPS with Docker Compose. Everything sits behind Ngi
 | `https://<domain>/api/` | backend (Spring Boot, port 8080 inside Docker) |
 
 PostgreSQL, the backend and the shop are not reachable from the internet; only Nginx publishes ports 80 and 443.
-The files are in [`infrastructure/production/`](../infrastructure/production/).
+The files are in [`infrastructure/production/`](../infrastructure/production/). Doing it for the first time?
+Use the beginner walkthrough in [GO-LIVE-GUIDE.md](GO-LIVE-GUIDE.md).
 
 ## 1. What you need
 

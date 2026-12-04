@@ -98,7 +98,8 @@ email for the shop.
 
 ## Production
 
-One VPS with Docker Compose, Nginx and HTTPS: see [docs/DEPLOYMENT.md](docs/DEPLOYMENT.md).
+One VPS with Docker Compose, Nginx and HTTPS. First time? Follow the step-by-step
+[go-live guide](docs/GO-LIVE-GUIDE.md); the short reference is [docs/DEPLOYMENT.md](docs/DEPLOYMENT.md).
 
 Uploaded images are saved in `backend/data/uploads` (gitignored; change with `MEDIA_FOLDER`).
 When the shop's server-side rendering runs somewhere other than next to the backend, set

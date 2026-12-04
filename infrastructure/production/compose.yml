@@ -52,6 +52,7 @@ services:
       INITIAL_ADMIN_EMAIL: ${INITIAL_ADMIN_EMAIL:-}
       INITIAL_ADMIN_PASSWORD: ${INITIAL_ADMIN_PASSWORD:-}
       INITIAL_ADMIN_FIRST_NAME: ${INITIAL_ADMIN_FIRST_NAME:-Admin}
+      INITIAL_ADMIN_RESET_PASSWORD: ${INITIAL_ADMIN_RESET_PASSWORD:-false}   # lock-out recovery only
     volumes:
       - media:/app/data   # pictures, only used while R2 is not configured
     healthcheck:
